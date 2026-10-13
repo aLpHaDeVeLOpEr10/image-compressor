@@ -76,7 +76,8 @@ class PublicPagesTest extends TestCase
             ->assertSee('id="png"', false)
             ->assertSee('id="webp"', false)
             ->assertSee('id="target-size"', false)
-            ->assertSee(url('/tools/png-to-jpg'));
+            ->assertSee(url('/tools/png-to-jpg'))
+            ->assertSeeInOrder(['id="related-tools-heading"', url('/tools/webp-to-jpg'), url('/tools/invisible-character')], false);
 
         $this->get('/sitemap.xml')->assertDontSee('/tools/image-compressor');
     }

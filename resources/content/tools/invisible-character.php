@@ -96,5 +96,5 @@ return [
             ['code' => 'E0020', 'name' => 'Tag Space', 'width' => 'zero'],
         ],
     ],
-    'related_tools' => [],
+    'related_tools' => ['image-compressor', 'png-to-jpg', 'jpg-to-webp'],
 ];

@@ -16,5 +16,5 @@ return [
     'updated_at' => '2026-09-16',
     'figure' => 'quality-size-curve',
     'widget_options' => [],
-    'related_tools' => ['png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg'],
+    'related_tools' => ['png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg', 'invisible-character'],
 ];
