@@ -2,11 +2,13 @@
 @php
     $prefix = $tool->familyKey();
     $steps = \App\Tools\ToolContent::list($content, 'how_to_step', ['title', 'text']);
+    $sections = \App\Tools\ToolContent::list($content, 'section', ['heading', 'body', 'image', 'image_alt', 'image_caption']);
     $benefits = \App\Tools\ToolContent::list($content, 'benefit', ['title', 'text', 'icon']);
+    $hasWhy = trim($content['why_heading'] ?? '') !== '' || trim($content['why_body'] ?? '') !== '';
 @endphp
 
-@if (trim($content['why_heading'] ?? '') !== '' || trim($content['why_body'] ?? '') !== '')
-    <x-content.section :title="$content['why_heading'] ?? ''">
+@if ($hasWhy)
+    <x-content.section :title="$content['why_heading'] ?? ''" :image="\App\Support\ContentImage::figure($content, 'why_image')">
         {!! $content['why_body'] ?? '' !!}
     </x-content.section>
 @endif
@@ -20,8 +22,15 @@
     </section>
 @endif
 
+@foreach ($sections as $section)
+    {{-- Consecutive white sections share one gap instead of doubling their padding. --}}
+    <x-content.section :title="$section['heading']" :image="\App\Support\ContentImage::make($section['image'], $section['image_alt'], $section['image_caption'])" class="{{ ! $loop->first || (! $steps && $hasWhy) ? 'pt-0 sm:pt-0' : '' }}">
+        {!! $section['body'] !!}
+    </x-content.section>
+@endforeach
+
 @if (trim($content['details_heading'] ?? '') !== '' || trim($content['details_body'] ?? '') !== '')
-    <x-content.section :title="$content['details_heading'] ?? ''">
+    <x-content.section :title="$content['details_heading'] ?? ''" :image="\App\Support\ContentImage::figure($content, 'details_image')" class="{{ $sections !== [] || (! $steps && $hasWhy) ? 'pt-0 sm:pt-0' : '' }}">
         {!! $content['details_body'] ?? '' !!}
     </x-content.section>
 @endif

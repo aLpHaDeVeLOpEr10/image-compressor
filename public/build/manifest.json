@@ -1,4 +1,8 @@
 {
+  "_analytics-BREhl9OS.js": {
+    "file": "assets/analytics-BREhl9OS.js",
+    "name": "analytics"
+  },
   "_fonts-CzxfVx6R.css": {
     "file": "assets/fonts-CzxfVx6R.css",
     "src": "_fonts-CzxfVx6R.css"
@@ -36,7 +40,7 @@
     "src": "_inter-700-normal-Yt3aPRUw.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C6lClZop.css",
+    "file": "assets/app-DGSbvtil.css",
     "name": "app",
     "names": [
       "app.css"
@@ -45,7 +49,7 @@
     "isEntry": true
   },
   "resources/js/admin/tool-editor.js": {
-    "file": "assets/tool-editor-Vhxe_mky.js",
+    "file": "assets/tool-editor-CJlC22hR.js",
     "name": "tool-editor",
     "src": "resources/js/admin/tool-editor.js",
     "isEntry": true
@@ -57,12 +61,24 @@
     "isEntry": true
   },
   "resources/js/compressor/index.js": {
-    "file": "assets/index-C2V1PLKa.js",
+    "file": "assets/index-DoQNetpU.js",
     "name": "index",
     "src": "resources/js/compressor/index.js",
     "isEntry": true,
+    "imports": [
+      "_analytics-BREhl9OS.js"
+    ],
     "assets": [
       "assets/png-worker-Bc6D-TMg.js"
+    ]
+  },
+  "resources/js/invisible-character.js": {
+    "file": "assets/invisible-character-hJiTCOcq.js",
+    "name": "invisible-character",
+    "src": "resources/js/invisible-character.js",
+    "isEntry": true,
+    "imports": [
+      "_analytics-BREhl9OS.js"
     ]
   }
 }

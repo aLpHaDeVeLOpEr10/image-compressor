@@ -16,7 +16,7 @@ class PublicPagesTest extends TestCase
 
     public static function pages(): array
     {
-        $tools = ['png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg'];
+        $tools = ['png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg', 'invisible-character'];
 
         return collect([
             '/', ...array_map(fn (string $tool) => "/tools/{$tool}", $tools), '/about-us', '/editorial-policy', '/contact-us', '/faq', '/privacy-policy', '/terms-and-conditions',
@@ -55,6 +55,11 @@ class PublicPagesTest extends TestCase
 
         $tools->each(function (ToolPage $tool) {
             $this->assertNotSame('', $tool->summary, "{$tool->key} needs a summary");
+
+            if ($tool->widget !== 'compressor' && $tool->figure === null) {
+                return;
+            }
+
             $this->assertNotNull(Figures::get($tool->figure), "{$tool->key} references a missing figure");
             $this->assertFileExists(public_path(Figures::get($tool->figure)['src']));
         });
@@ -85,6 +90,30 @@ class PublicPagesTest extends TestCase
             ->assertSee('"output":"image\/jpeg"', false)
             ->assertSee('<figure', false)
             ->assertSee('Short answer');
+    }
+
+    public function test_invisible_character_page_offers_copyable_characters_as_a_utility_app(): void
+    {
+        $html = $this->get('/tools/invisible-character')
+            ->assertOk()
+            ->assertSee('data-invisible-character', false)
+            ->assertDontSee('data-compressor', false)
+            ->assertSeeInOrder(['data-copy="FFA0"', 'data-copy="2800"', 'data-copy="3164"'], false)
+            ->assertSee('Test Your Blank Text')
+            ->assertSeeInOrder(['How to use an invisible character', 'Blank space copy and paste', 'Where to use invisible characters', 'Blank characters and zero-width characters'])
+            ->assertSee('&amp;#x3164;', false)
+            ->assertSee('"applicationCategory":"UtilitiesApplication"', false)
+            ->assertDontSee('image compression FAQ')
+            ->getContent();
+
+        $settings = $this->widgetSettings($html);
+        $this->assertSame(['code' => '3164', 'name' => 'Hangul Filler'], $settings['characters'][0]);
+        $this->assertSame(10000, $settings['maxCount']);
+        $this->assertSame('3164', $settings['generatorCode']);
+        $this->assertArrayHasKey('copy_failed', $settings['messages']);
+
+        $this->get('/tools/png-to-jpg')->assertSee('"applicationCategory":"MultimediaApplication"', false);
+        $this->get('/llms.txt')->assertSee('## Text tools')->assertSee(url('/tools/invisible-character'));
     }
 
     public function test_converter_pages_only_accept_their_own_input_format(): void

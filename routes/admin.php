@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthenticatedSessionController;
 use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Admin\ContentImageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ToolController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('tools/{toolKey}', [ToolController::class, 'update'])->name('tools.update');
         Route::delete('tools/{toolKey}', [ToolController::class, 'destroy'])->name('tools.destroy');
         Route::post('tools/{toolKey}/sync-defaults', [ToolController::class, 'syncDefaults'])->name('tools.sync-defaults');
+        Route::post('content-images', ContentImageController::class)->name('content-images.store');
         Route::get('tools/{toolKey}/children/create', [ToolController::class, 'createChild'])->name('tools.children.create');
         Route::post('tools/{toolKey}/children', [ToolController::class, 'storeChild'])->name('tools.children.store');
 

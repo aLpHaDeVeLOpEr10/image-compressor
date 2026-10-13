@@ -44,8 +44,8 @@ class ToolController extends Controller
         $defaultLocale = ToolPage::defaultLocale();
         $appLocale = app()->getLocale();
 
-        app()->setLocale($locale);
-        config(['site.default_locale' => $defaultLocale, 'site.locale' => $locale]);
+        app()->setLocale(ToolPage::languageTag($locale));
+        config(['site.default_locale' => $defaultLocale, 'site.locale' => ToolPage::languageTag($locale)]);
 
         // Restore the site language afterwards so long-running workers (and tests) do not leak it into the next request.
         app()->terminating(function () use ($defaultLocale, $appLocale) {
@@ -59,7 +59,7 @@ class ToolController extends Controller
     private function render(ToolRegistry $tools, ToolPage $page): View
     {
         $locale = $page->locale;
-        $figure = ToolContent::figure(Figures::get($page->figure), $page->content, 'figure');
+        $figure = ToolContent::figure(Figures::get($page->figure) ?? $this->uploadedFigure($page), $page->content, 'figure');
         $localize = fn (Collection $pages) => $pages
             ->map(fn (ToolPage $other) => $tools->localized($other->key, $locale))
             ->filter()
@@ -79,7 +79,7 @@ class ToolController extends Controller
             ->except('x-default')
             ->map(fn (string $url, string $code) => [
                 'code' => $code,
-                'name' => $this->languageName($code, $page->language()),
+                'name' => $this->languageName($code, ToolPage::languageTag($page->language())),
                 'url' => $url,
                 'current' => $url === $page->url(),
             ])
@@ -99,15 +99,35 @@ class ToolController extends Controller
     }
 
     /**
+     * The page image uploaded in the admin, shown beside the summary when the tool has no example figure of its own.
+     * Its alt text and caption come from the figure_alt and figure_caption content keys.
+     *
+     * @return array{src: string, width: int, height: int, alt: string, caption: string, sources: array<int, array{src: string, width: int}>}|null
+     */
+    private function uploadedFigure(ToolPage $page): ?array
+    {
+        if ($page->image === null) {
+            return null;
+        }
+
+        return [
+            ...$page->image,
+            'caption' => '',
+            'sources' => [['src' => $page->image['src'], 'width' => $page->image['width']]],
+        ];
+    }
+
+    /**
      * A language's name in the language of the page being viewed, e.g. "Spanish" on an English page and "Español" on
      * a Spanish page. Falls back to the configured English label when the intl extension is not installed.
      */
     private function languageName(string $code, string $displayLocale): string
     {
-        $name = extension_loaded('intl') ? \Locale::getDisplayLanguage($code, $displayLocale) : '';
+        $name = extension_loaded('intl') ? \Locale::getDisplayName($code, $displayLocale) : '';
 
         if ($name === '' || $name === $code) {
-            $name = config("tools.languages.{$code}") ?? ($code === 'en' ? 'English' : strtoupper($code));
+            $locale = array_search($code, config('tools.language_tags'), true) ?: $code;
+            $name = config("tools.languages.{$locale}") ?? ($code === 'en' ? 'English' : strtoupper($code));
         }
 
         return mb_convert_case(mb_substr($name, 0, 1), MB_CASE_UPPER).mb_substr($name, 1);
@@ -125,7 +145,7 @@ class ToolController extends Controller
         $home = $tools->localized(config('tools.primary'), $page->locale);
 
         return [
-            ['label' => 'Home', 'url' => $home?->url() ?? route('home')],
+            ['label' => ($page->content['breadcrumb_home_label'] ?? '') ?: 'Home', 'url' => $home?->url() ?? route('home')],
             ['label' => $page->name, 'url' => $page->url()],
         ];
     }
@@ -145,7 +165,7 @@ class ToolController extends Controller
         }
 
         return collect($parent ? [$parent->language() => $parent->url()] : [])
-            ->merge($translations->mapWithKeys(fn (ToolPage $child) => [$child->locale => $child->url()]))
+            ->merge($translations->mapWithKeys(fn (ToolPage $child) => [ToolPage::languageTag($child->locale) => $child->url()]))
             ->put('x-default', $parent?->url() ?? $page->url())
             ->all();
     }

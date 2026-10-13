@@ -150,7 +150,7 @@ final class StructuredData
             'alternateName' => $tool->h1,
             'url' => $tool->url(),
             'description' => $tool->description,
-            'applicationCategory' => 'MultimediaApplication',
+            'applicationCategory' => $tool->content['schema_category'] ?? 'MultimediaApplication',
             'applicationSubCategory' => $tool->content['schema_subcategory'] ?? 'Image compression',
             'operatingSystem' => $tool->content['schema_operating_system'] ?? 'Any (runs in a web browser)',
             'browserRequirements' => $tool->content['schema_browser_requirements'] ?? 'Requires JavaScript and a modern web browser.',

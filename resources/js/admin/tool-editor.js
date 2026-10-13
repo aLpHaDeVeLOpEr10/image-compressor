@@ -84,6 +84,7 @@ if (form?.querySelector('[data-field-list]')) {
         }
 
         row.querySelector('[data-field-value]').classList.toggle('font-mono', type === 'html');
+        row.querySelector('[data-field-image]').classList.toggle('hidden', type !== 'image');
         updateUsage(row);
     };
 
@@ -101,6 +102,55 @@ if (form?.querySelector('[data-field-list]')) {
 
         return row;
     };
+
+    /* Upload an image for an Image field and put the stored path in the field's value. */
+    const uploadImage = async (input) => {
+        const row = input.closest('[data-field-row]');
+        const [file] = input.files;
+        const status = row.querySelector('[data-field-image-status]');
+        const url = row.querySelector('[data-field-image-url]');
+
+        if (!file) {
+            return;
+        }
+
+        const body = new FormData();
+        body.append('image', file);
+        status.textContent = 'Uploading…';
+
+        try {
+            const response = await fetch(form.dataset.contentImageUrl, {
+                method: 'POST',
+                body,
+                headers: { Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.errors?.image?.[0] ?? data.message ?? 'The upload failed.');
+            }
+
+            row.querySelector('[data-field-value]').value = data.path;
+            const image = document.createElement('img');
+            image.src = data.url;
+            image.alt = '';
+            image.className = 'size-full object-cover';
+            row.querySelector('[data-field-image-preview]').replaceChildren(image);
+            url.textContent = data.url;
+            url.parentElement.classList.remove('hidden');
+            status.textContent = 'Uploaded. Click Save changes to keep it.';
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            input.value = '';
+        }
+    };
+
+    list.addEventListener('change', (event) => {
+        if (event.target.matches('[data-field-image-input]')) {
+            uploadImage(event.target);
+        }
+    });
 
     form.querySelector('[data-field-add]').addEventListener('click', () => {
         addRow().querySelector('[data-field-key]').focus();

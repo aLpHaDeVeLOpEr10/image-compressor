@@ -4,11 +4,13 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Tool;
 use App\Models\ToolContentField;
+use App\Support\ContentImage;
 use App\Tools\ToolPage;
 use App\Tools\ToolRegistry;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateToolRequest extends FormRequest
 {
@@ -58,6 +60,26 @@ class UpdateToolRequest extends FormRequest
             'fields.*.key.required' => 'Every field needs a key.',
             'fields.*.key.regex' => 'Keys must start with a letter and use only lowercase letters, numbers and underscores.',
             'fields.*.key.distinct' => 'This key is used more than once.',
+        ];
+    }
+
+    /**
+     * Image fields may only point to images uploaded from the editor.
+     *
+     * @return array<int, callable>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                foreach ($this->input('fields', []) as $index => $field) {
+                    $value = trim((string) ($field['value'] ?? ''));
+
+                    if (($field['type'] ?? '') === 'image' && $value !== '' && ! ContentImage::isValidPath($value)) {
+                        $validator->errors()->add("fields.{$index}.value", 'Upload the image with the Upload image button.');
+                    }
+                }
+            },
         ];
     }
 

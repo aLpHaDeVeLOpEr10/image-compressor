@@ -15,6 +15,8 @@
             decoding="async"
             class="h-auto w-full rounded-xl border border-line bg-canvas"
         >
-        <figcaption class="mt-3 text-sm leading-6 text-muted">{{ $figure['caption'] }}</figcaption>
+        @if (trim($figure['caption']) !== '')
+            <figcaption class="mt-3 text-sm leading-6 text-muted">{{ $figure['caption'] }}</figcaption>
+        @endif
     </figure>
 @endif

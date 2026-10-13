@@ -7,6 +7,7 @@
     $valueError = $index !== null ? $errors->first("fields.{$index}.value") : '';
     [$open, $close] = $type === 'html' ? ['{'.'!!', '!!'.'}'] : ['{'.'{', '}'.'}'];
     $usage = "{$open} \$content['{$key}'] ?? '' {$close}";
+    $imageUrl = $type === 'image' && \App\Support\ContentImage::isValidPath($value) ? \App\Support\ContentImage::url($value) : '';
 @endphp
 
 <div class="rounded-xl border border-line bg-canvas/70 p-4" data-field-row>
@@ -36,6 +37,24 @@
         @else
             <input type="text" name="fields[{{ $index ?? '__INDEX__' }}][value]" value="{{ $value }}" class="form-input bg-surface text-sm" aria-label="Value" data-field-value>
         @endif
+    </div>
+
+    <div @class(['mt-3 flex items-start gap-4', 'hidden' => $type !== 'image']) data-field-image>
+        <div class="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-surface" data-field-image-preview>
+            @if ($imageUrl)
+                <img src="{{ $imageUrl }}" alt="" class="size-full object-cover">
+            @else
+                <x-ui.icon name="image" class="text-muted" />
+            @endif
+        </div>
+        <div class="min-w-0 space-y-2">
+            <label class="btn btn-secondary cursor-pointer px-3 py-2">
+                <x-ui.icon name="upload" class="size-4" /> Upload image
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" data-field-image-input>
+            </label>
+            <p class="text-xs leading-5 text-muted" data-field-image-status>JPG, PNG, WebP or GIF, max 4 MB. Add a {{ $key !== '' ? $key : 'key' }}_alt field for the alt text.</p>
+            <p @class(['text-xs break-all text-muted', 'hidden' => ! $imageUrl])>URL for HTML fields: <code class="font-mono text-danger-700" data-field-image-url>{{ $imageUrl }}</code></p>
+        </div>
     </div>
 
     @if ($valueError)

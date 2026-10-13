@@ -26,7 +26,7 @@
     @php($heroPoints = collect(range(1, count($heroPointIcons)))
         ->filter(fn (int $number) => trim($content["hero_point_{$number}"] ?? '') !== '')
         ->map(fn (int $number) => [
-            'icon' => $heroPointIcons[$number - 1],
+            'icon' => ($content["hero_point_{$number}_icon"] ?? '') ?: $heroPointIcons[$number - 1],
             'title' => $content["hero_point_{$number}"],
             'text' => $content["hero_point_{$number}_text"] ?? '',
         ])
@@ -45,7 +45,7 @@
     @if ($tool->summary !== '' || $figure)
         <section class="section pb-0" aria-label="{{ $content['summary_label'] ?? '' }}">
             <x-ui.container>
-                <div class="grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start">
+                <div @class(['grid gap-8', 'lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start' => $figure, 'max-w-3xl' => ! $figure])>
                     @if ($tool->summary !== '')
                         <x-content.summary :title="$content['summary_label'] ?? ''" :updated-label="$content['summary_updated_label'] ?? ''" :updated="$tool->updatedAt">{{ $tool->summary }}</x-content.summary>
                     @endif

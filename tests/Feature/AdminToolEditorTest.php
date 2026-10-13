@@ -63,6 +63,18 @@ class AdminToolEditorTest extends TestCase
         $this->assertSame('Convert PNG to JPG Online', $tool->contentFields->first()->value);
     }
 
+    public function test_editor_only_seeds_the_keys_of_the_tools_own_widget(): void
+    {
+        $this->actingAs($this->admin)->get('/admin/tools/invisible-character/edit')->assertOk();
+
+        $keys = Tool::where('key', 'invisible-character')->firstOrFail()->contentFields->pluck('key')->all();
+
+        $this->assertContains('invisible_method_1_heading', $keys);
+        $this->assertContains('widget_privacy_note', $keys);
+        $this->assertNotContains('widget_choose_button', $keys);
+        $this->assertEmpty(preg_grep('/^widget_msg_/', $keys));
+    }
+
     public function test_converter_sections_benefits_and_faqs_come_from_saved_content(): void
     {
         $this->actingAs($this->admin)->get('/admin/tools/png-to-jpg/edit')->assertOk();
@@ -190,6 +202,74 @@ class AdminToolEditorTest extends TestCase
 
         Storage::disk('public')->assertMissing($firstImage);
         $this->assertNull(Tool::where('key', 'png-to-jpg')->value('og_image'));
+    }
+
+    public function test_uploaded_image_is_shown_beside_the_summary_of_a_tool_without_a_figure(): void
+    {
+        Storage::fake('public');
+
+        $this->actingAs($this->admin)->get('/admin/tools/invisible-character/edit')->assertOk();
+
+        $tool = Tool::where('key', 'invisible-character')->with('contentFields')->firstOrFail();
+
+        $this->put('/admin/tools/invisible-character', [
+            ...$this->payload(['name' => 'Invisible Character', 'slug' => 'invisible-character']),
+            'image' => UploadedFile::fake()->image('figure.webp', 1200, 675),
+            'fields_json' => json_encode($tool->contentFields
+                ->map(fn ($field) => ['key' => $field->key, 'type' => $field->type, 'value' => $field->key === 'figure_alt' ? 'A name field accepting the Hangul Filler' : (string) $field->value])
+                ->all()),
+        ])->assertSessionHasNoErrors();
+
+        $this->app->forgetInstance(ToolRegistry::class);
+        $image = Tool::where('key', 'invisible-character')->value('og_image');
+
+        $this->get('/tools/invisible-character')
+            ->assertOk()
+            ->assertSee('src="'.asset("storage/{$image}").'"', false)
+            ->assertSee('alt="A name field accepting the Hangul Filler"', false)
+            ->assertDontSee('<figcaption', false);
+    }
+
+    public function test_image_fields_upload_an_image_and_show_it_in_their_section(): void
+    {
+        Storage::fake('public');
+
+        $path = $this->actingAs($this->admin)
+            ->postJson('/admin/content-images', ['image' => UploadedFile::fake()->image('whatsapp.png', 800, 450)])
+            ->assertOk()
+            ->json('path');
+
+        Storage::disk('public')->assertExists($path);
+
+        $this->get('/admin/tools/invisible-character/edit')->assertOk();
+        $tool = Tool::where('key', 'invisible-character')->with('contentFields')->firstOrFail();
+        $changes = ['section_2_image' => $path, 'section_2_image_alt' => 'Blank WhatsApp message'];
+
+        $this->put('/admin/tools/invisible-character', [
+            ...$this->payload(['name' => 'Invisible Character', 'slug' => 'invisible-character']),
+            'fields_json' => json_encode($tool->contentFields
+                ->map(fn ($field) => ['key' => $field->key, 'type' => $field->type, 'value' => $changes[$field->key] ?? (string) $field->value])
+                ->all()),
+        ])->assertSessionHasNoErrors();
+
+        $this->app->forgetInstance(ToolRegistry::class);
+
+        $this->get('/tools/invisible-character')
+            ->assertOk()
+            ->assertSeeInOrder(['Where to use invisible characters', 'src="'.asset("storage/{$path}").'"', 'Blank characters and zero-width characters'], false)
+            ->assertSee('alt="Blank WhatsApp message"', false)
+            ->assertSee('width="800"', false);
+    }
+
+    public function test_image_fields_only_accept_uploaded_images(): void
+    {
+        $this->actingAs($this->admin)
+            ->postJson('/admin/content-images', ['image' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')])
+            ->assertUnprocessable();
+
+        $this->put('/admin/tools/png-to-jpg', $this->payload([
+            'fields' => [['key' => 'why_image', 'type' => 'image', 'value' => '../.env']],
+        ]))->assertSessionHasErrors('fields.0.value');
     }
 
     public function test_non_admin_cannot_update_tools(): void

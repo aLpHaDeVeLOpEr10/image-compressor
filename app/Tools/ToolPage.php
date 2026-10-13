@@ -127,6 +127,14 @@ final readonly class ToolPage
     }
 
     /**
+     * The language tag for hreflang and the lang attribute, e.g. "pt-BR" for the "br" locale.
+     */
+    public static function languageTag(string $locale): string
+    {
+        return (string) (config("tools.language_tags.{$locale}") ?? $locale);
+    }
+
+    /**
      * The site's main language, even while a language version has switched site.locale for its request.
      */
     public static function defaultLocale(): string

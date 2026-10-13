@@ -32,7 +32,7 @@
         <x-ui.alert type="error" class="mb-6">Please correct the highlighted fields and save again.</x-ui.alert>
     @endif
 
-    <form method="POST" action="{{ route('admin.tools.update', $record->key) }}" enctype="multipart/form-data" class="space-y-6" data-tool-editor novalidate>
+    <form method="POST" action="{{ route('admin.tools.update', $record->key) }}" enctype="multipart/form-data" class="space-y-6" data-tool-editor data-content-image-url="{{ route('admin.content-images.store') }}" novalidate>
         @csrf
         @method('PUT')
 

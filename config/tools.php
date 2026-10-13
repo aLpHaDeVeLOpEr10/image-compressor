@@ -32,6 +32,7 @@ return [
         'jpg-to-webp',
         'png-to-webp',
         'webp-to-jpg',
+        'invisible-character',
     ],
 
     /*
@@ -40,6 +41,7 @@ return [
     'categories' => [
         'general' => 'Image compressor',
         'convert' => 'Converters',
+        'text' => 'Text tools',
     ],
 
     /*
@@ -61,6 +63,7 @@ return [
         'nl' => 'Dutch',
         'pl' => 'Polish',
         'pt' => 'Portuguese',
+        'br' => 'Portuguese (Brazil)',
         'ru' => 'Russian',
         'th' => 'Thai',
         'tr' => 'Turkish',
@@ -70,11 +73,20 @@ return [
         'zh' => 'Chinese',
     ],
 
+    /*
+    | Language tags (BCP 47) for locales whose URL prefix is not a language code, used for hreflang and the page's
+    | lang attribute. Locales not listed use their prefix as the tag.
+    */
+    'language_tags' => [
+        'br' => 'pt-BR',
+    ],
+
     'navigation' => [
         'png-to-jpg' => 'PNG to JPG',
         'jpg-to-webp' => 'JPG to WebP',
         'png-to-webp' => 'PNG to WebP',
         'webp-to-jpg' => 'WebP to JPG',
+        'invisible-character' => 'Invisible Character',
     ],
 
 ];

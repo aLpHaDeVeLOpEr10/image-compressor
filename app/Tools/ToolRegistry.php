@@ -194,20 +194,14 @@ final class ToolRegistry
 
     /**
      * The default content fields seeded into the admin editor, in display order: the tool's own content, then the
-     * text shared by every tool page (widget, FAQ heading, ...). The primary tool also carries the site-wide header
-     * and footer text.
+     * text shared by every tool page (FAQ heading, widget frame, ...) and the text of the tool's widget. The primary
+     * tool also carries the site-wide header and footer text.
      *
      * @return array<string, array{type: string, value: string}>
      */
     public function defaultFields(string $key): array
     {
-        $fields = $this->toolDefaults($key) + $this->defaultsFile('_shared');
-
-        if ($key === config('tools.primary')) {
-            $fields += $this->defaultsFile('_site');
-        }
-
-        return $fields;
+        return $this->toolDefaults($key) + $this->sharedDefaults($key);
     }
 
     /**
@@ -257,9 +251,8 @@ final class ToolRegistry
     private function build(string $key, ?Tool $record): ToolPage
     {
         $data = $this->definition($key);
-        $isPrimary = $key === config('tools.primary');
 
-        $defaults = $this->defaultsFile('_shared') + ($isPrimary ? $this->defaultsFile('_site') : []);
+        $defaults = $this->sharedDefaults($key);
         $values = array_map(fn (array $field) => $field['value'], array_merge($defaults, $this->toolDefaults($key)));
         $defaultValues = array_map(ToolContent::resolve(...), $values);
 
@@ -339,6 +332,19 @@ final class ToolRegistry
         }
 
         return $fields;
+    }
+
+    /**
+     * Default content the tool shares with other tools: text every tool page uses, the text of the tool's widget
+     * (_widget-{widget}.php) and, for the primary tool, the site-wide header and footer text.
+     *
+     * @return array<string, array{type: string, value: string}>
+     */
+    private function sharedDefaults(string $key): array
+    {
+        return $this->defaultsFile('_shared')
+            + $this->defaultsFile('_widget-'.$this->definition($key)['widget'])
+            + ($key === config('tools.primary') ? $this->defaultsFile('_site') : []);
     }
 
     /**

@@ -17,6 +17,7 @@ class ToolContentField extends Model
         'textarea' => 'Textarea',
         'html' => 'HTML',
         'url' => 'URL',
+        'image' => 'Image',
     ];
 
     protected $fillable = [
