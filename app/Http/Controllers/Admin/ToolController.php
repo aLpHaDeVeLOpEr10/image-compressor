@@ -135,15 +135,24 @@ class ToolController extends Controller
         $previousImage = $record->og_image;
 
         DB::transaction(function () use ($request, $record) {
-            $record->fill($request->safe()->only(['name', 'slug', 'status', 'meta_title', 'meta_description']));
-            $this->applyImage($request, $record);
-            $record->forceFill(['content_updated_at' => now()])->save();
-
-            $record->contentFields()->delete();
-            $record->contentFields()->createMany(collect($request->validated('fields', []))
+            $previousFields = $record->contentFields()->orderBy('position')->get(['key', 'type', 'value'])->toArray();
+            $fields = collect($request->validated('fields', []))
                 ->values()
                 ->map(fn (array $field, int $position) => [...$field, 'value' => $field['value'] ?? '', 'position' => $position])
-                ->all());
+                ->all();
+
+            $record->fill($request->safe()->only(['name', 'slug', 'status', 'meta_title', 'meta_description']));
+            $this->applyImage($request, $record);
+
+            // Only real content changes move the page's "last updated" date and sitemap lastmod.
+            if ($record->isDirty(['name', 'meta_title', 'meta_description', 'og_image']) || $this->fieldsChanged($previousFields, $fields)) {
+                $record->forceFill(['content_updated_at' => now()]);
+            }
+
+            $record->save();
+
+            $record->contentFields()->delete();
+            $record->contentFields()->createMany($fields);
         });
 
         if ($previousImage && $previousImage !== $record->og_image) {
@@ -292,6 +301,19 @@ class ToolController extends Controller
     /**
      * Store a newly uploaded share image, or clear the current one when requested.
      */
+    /**
+     * Whether the submitted content fields differ from the stored ones in key, type, value or order.
+     *
+     * @param  array<int, array{key: string, type: string, value: ?string}>  $previous
+     * @param  array<int, array{key: string, type: string, value: string, position: int}>  $submitted
+     */
+    private function fieldsChanged(array $previous, array $submitted): bool
+    {
+        $normalize = fn (array $fields) => array_map(fn (array $field) => [$field['key'], $field['type'], (string) ($field['value'] ?? '')], $fields);
+
+        return $normalize($previous) !== $normalize(array_values($submitted));
+    }
+
     private function applyImage(Request $request, Tool $record): void
     {
         if ($request->hasFile('image')) {

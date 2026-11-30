@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Providers\AppServiceProvider;
 use App\Support\Figures;
 use App\Tools\ToolPage;
 use App\Tools\ToolRegistry;
@@ -16,7 +17,11 @@ class PublicPagesTest extends TestCase
 
     public static function pages(): array
     {
-        $tools = ['png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg', 'invisible-character'];
+        $tools = [
+            'compress-jpeg', 'compress-png', 'compress-webp',
+            'compress-image-to-20kb', 'compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb',
+            'png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg', 'invisible-character',
+        ];
 
         return collect([
             '/', ...array_map(fn (string $tool) => "/tools/{$tool}", $tools), '/about-us', '/editorial-policy', '/contact-us', '/faq', '/privacy-policy', '/terms-and-conditions',
@@ -157,10 +162,80 @@ class PublicPagesTest extends TestCase
         return json_decode(html_entity_decode($match[1], ENT_QUOTES), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    public function test_only_the_merged_compressor_and_converters_exist(): void
+    public function test_about_page_shows_the_configured_team_and_address(): void
     {
-        foreach (['/tools/image-compressor', '/tools/compress-jpg', '/tools/compress-png', '/tools/compress-webp', '/tools/compress-image-to-100kb'] as $path) {
+        config([
+            'site.address' => '1 Test Road, Testville 12345',
+            'site.team' => [
+                ['name' => 'Ada Tester', 'role' => 'Founder & developer', 'bio' => 'Builds the compressor.', 'photo' => 'images/team/ada.webp', 'founder' => true, 'links' => ['LinkedIn' => 'https://www.linkedin.com/in/ada-tester']],
+                ['name' => 'Ben Writer', 'role' => 'Editor'],
+            ],
+        ]);
+
+        $html = $this->get('/about-us')
+            ->assertOk()
+            ->assertSee('The people behind')
+            ->assertSee('Ada Tester')
+            ->assertSee('Founder &amp; developer', false)
+            ->assertSee('alt="Ada Tester"', false)
+            ->assertSee('1 Test Road, Testville 12345')
+            ->getContent();
+
+        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $match);
+        $organization = collect(json_decode($match[1], true)['@graph'])->firstWhere('@type', 'Organization');
+        $this->assertSame('Ada Tester', $organization['founder'][0]['name']);
+        $this->assertSame(['https://www.linkedin.com/in/ada-tester'], $organization['founder'][0]['sameAs']);
+        $this->assertSame('Ben Writer', $organization['member'][0]['name']);
+        $this->assertSame('1 Test Road, Testville 12345', $organization['address']['streetAddress']);
+
+        $this->get('/contact-us')->assertOk()->assertSee('1 Test Road, Testville 12345');
+    }
+
+    public function test_about_page_shows_no_team_section_until_one_is_configured(): void
+    {
+        config(['site.team' => [], 'site.address' => null]);
+
+        $this->get('/about-us')->assertOk()->assertDontSee('The people behind')->assertDontSee('Postal address');
+    }
+
+    public function test_the_homepage_compressor_has_no_duplicate_urls(): void
+    {
+        foreach (['/tools/image-compressor', '/tools/compress-jpg', '/tools/compress-image'] as $path) {
             $this->get($path)->assertNotFound();
+        }
+    }
+
+    public function test_landing_pages_preset_the_compressor_for_their_intent(): void
+    {
+        $this->get('/tools/compress-png')->assertOk()->assertSee('accept=".png,image/png"', false);
+
+        $this->get('/tools/compress-image-to-100kb')
+            ->assertOk()
+            ->assertSee('name="target" value="100" class="sr-only" checked', false)
+            ->assertSee('name="output" value="image/jpeg" class="sr-only" checked', false);
+
+        $this->get('/tools/compress-image-to-20kb')
+            ->assertOk()
+            ->assertSee('name="target" value="custom" class="sr-only" data-target-custom-radio checked', false);
+    }
+
+    public function test_homepage_sections_link_down_to_their_landing_pages(): void
+    {
+        $response = $this->get('/')->assertOk();
+        $anchors = [
+            'compress-jpeg' => 'JPEG compressor',
+            'compress-png' => 'PNG compressor',
+            'compress-webp' => 'WebP compressor',
+            'compress-image-to-20kb' => 'Compress to 20 KB',
+            'compress-image-to-50kb' => 'Compress to 50 KB',
+            'compress-image-to-100kb' => 'Compress to 100 KB',
+            'compress-image-to-200kb' => 'Compress to 200 KB',
+            'compress-image-to-500kb' => 'Compress to 500 KB',
+            'compress-image-to-1mb' => 'Compress to 1 MB',
+        ];
+
+        foreach ($anchors as $tool => $text) {
+            $response->assertSee('<a href="'.url("/tools/{$tool}").'">'.$text.'</a>', false);
         }
     }
 
@@ -270,6 +345,31 @@ class PublicPagesTest extends TestCase
         $this->get('/')->assertDontSee('google-site-verification', false);
     }
 
+    public static function statelessPages(): array
+    {
+        return array_diff_key([...self::pages(), '/sitemap.xml' => ['/sitemap.xml']], ['/contact-us' => true]);
+    }
+
+    #[DataProvider('statelessPages')]
+    public function test_public_pages_are_stateless_and_cacheable(string $path): void
+    {
+        $response = $this->get($path)->assertOk();
+
+        $this->assertEmpty($response->headers->getCookies(), 'Public pages must not set cookies');
+        $this->assertStringContainsString('public', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('max-age=300', (string) $response->headers->get('Cache-Control'));
+        $response->assertHeader('ETag');
+        $this->assertStringNotContainsString('name="csrf-token"', $response->getContent());
+    }
+
+    public function test_contact_page_keeps_its_session_for_the_form(): void
+    {
+        $this->get('/contact-us')
+            ->assertOk()
+            ->assertCookie(config('session.cookie'))
+            ->assertSee('name="_token"', false);
+    }
+
     public function test_security_headers_are_sent(): void
     {
         $this->get('/')
@@ -281,5 +381,16 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/admin')->assertNotFound();
         $this->get('/admin/login')->assertNotFound();
+    }
+
+    public function test_canonical_uses_app_url_when_requested_on_another_host(): void
+    {
+        config(['app.url' => 'https://picscompressor.test']);
+        (new AppServiceProvider($this->app))->boot();
+
+        $html = $this->get('https://www.picscompressor.test/tools/png-to-jpg')->assertOk()->getContent();
+
+        $this->assertStringContainsString('<link rel="canonical" href="https://picscompressor.test/tools/png-to-jpg"', $html);
+        $this->assertStringNotContainsString('https://www.picscompressor.test', $html);
     }
 }

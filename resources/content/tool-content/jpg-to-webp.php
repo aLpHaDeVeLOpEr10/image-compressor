@@ -43,6 +43,24 @@ HTML],
     'how_to_step_3_title' => 'Download the WebP',
     'how_to_step_3_text' => ['type' => 'textarea', 'value' => 'Check textures in the comparison slider, then download your .webp file.'],
 
+    // Measured results, unique to this converter.
+    'section_1_heading' => 'How much smaller is WebP? Our measurements',
+    'section_1_body' => ['type' => 'html', 'value' => <<<'HTML'
+<p>We converted three JPGs (saved at quality 92, as many cameras and editors do) to WebP:</p>
+<table>
+    <thead>
+        <tr><th>Image</th><th>JPG</th><th>WebP 80</th><th>WebP 75</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Photo, 1600 × 1067</td><td>344 KB</td><td>109 KB (68% smaller)</td><td>83.3 KB (76% smaller)</td></tr>
+        <tr><td>Screenshot saved as JPG, 1600 × 1000</td><td>133 KB</td><td>42.0 KB (68% smaller)</td><td>36.4 KB (73% smaller)</td></tr>
+        <tr><td>Product image on white, 1200 × 1200</td><td>39.3 KB</td><td>7.0 KB (82% smaller)</td><td>6.4 KB (84% smaller)</td></tr>
+    </tbody>
+</table>
+<p>Part of that saving comes from the original JPGs being saved at a high quality; a JPG that was already compressed hard shrinks less. Product images on plain backgrounds gain the most, because WebP handles large flat areas far better than JPG.</p>
+<p class="text-sm">Measured on our test images with the PicsCompressor server encoder (PHP GD). Your browser's encoder may give slightly different sizes, and the tool always shows the real numbers for your own image.</p>
+HTML],
+
     // Detailed guidance section.
     'details_heading' => 'Getting good results from JPG to WebP',
     'details_body' => ['type' => 'html', 'value' => <<<'HTML'

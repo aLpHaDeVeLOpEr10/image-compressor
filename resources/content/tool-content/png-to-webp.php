@@ -43,6 +43,25 @@ HTML],
     'how_to_step_3_title' => 'Check edges, then download',
     'how_to_step_3_text' => ['type' => 'textarea', 'value' => 'Zoom in on outlines and shadows in the comparison slider, then download the .webp file.'],
 
+    // Measured results, unique to this converter.
+    'section_1_heading' => 'Measured: PNG vs WebP for four kinds of image',
+    'section_1_body' => ['type' => 'html', 'value' => <<<'HTML'
+<p>We converted four typical PNGs to WebP at quality 80:</p>
+<table>
+    <thead>
+        <tr><th>Image</th><th>PNG</th><th>WebP (quality 80)</th><th>Change</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Screenshot, 1600 × 1000</td><td>196 KB</td><td>42.1 KB</td><td>79% smaller</td></tr>
+        <tr><td>Photo, 1600 × 1067</td><td>448 KB</td><td>112 KB</td><td>75% smaller</td></tr>
+        <tr><td>Product cut-out with transparency, 1200 × 1200</td><td>17.9 KB</td><td>10.1 KB</td><td>44% smaller, transparency kept</td></tr>
+        <tr><td>Simple logo with transparency, 800 × 800</td><td>13.7 KB</td><td>13.9 KB</td><td>About the same</td></tr>
+    </tbody>
+</table>
+<p>The bigger and more detailed the image, the more WebP saves. A simple logo with a few flat colours is already compact as PNG, so converting it gains nothing; the <a href="{url:tools.compress-png}">PNG compressor</a> is the better choice there.</p>
+<p class="text-sm">Measured on our test images with the PicsCompressor server encoder (PHP GD). Your browser's encoder may give slightly different sizes, and the tool always shows the real numbers for your own image.</p>
+HTML],
+
     // Detailed guidance section.
     'details_heading' => 'Checking quality when converting PNG to WebP',
     'details_body' => ['type' => 'html', 'value' => <<<'HTML'

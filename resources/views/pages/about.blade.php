@@ -3,6 +3,8 @@
     $company = \App\Support\SiteIdentity::value('company_name') === config('site.brand') ? null : \App\Support\SiteIdentity::value('company_name');
     $country = \App\Support\SiteIdentity::value('country');
     $foundingYear = \App\Support\SiteIdentity::value('founding_year');
+    $address = \App\Support\SiteIdentity::value('address');
+    $team = array_values(array_filter(config('site.team', []), fn (array $person) => trim($person['name'] ?? '') !== ''));
     $primary = app(\App\Tools\ToolRegistry::class)->primary();
 @endphp
 
@@ -24,11 +26,43 @@
                 {{ $brand }} is {{ $company ? 'operated by '.$company : 'an independent website' }}{{ $country ? ', based in '.$country : '' }}{{ $foundingYear ? ', and has been available since '.$foundingYear : '' }}.
                 We build and maintain the compressor, write the help content on this site and answer messages sent through our <a href="{{ route('pages.contact') }}">contact page</a>.
             </p>
+            @if ($address)
+                <p>Postal address: {{ $address }}.</p>
+            @endif
             <p>The site has no user accounts, no paid tier and no advertising. We do not sell or share personal information, as described in our <a href="{{ route('pages.privacy-policy') }}">privacy policy</a>.</p>
+
+            @if ($team)
+                <h2 id="team">The people behind {{ $brand }}</h2>
+                <ul class="not-prose mt-6 grid gap-6 sm:grid-cols-2">
+                    @foreach ($team as $person)
+                        <li class="flex gap-4 rounded-xl border border-line bg-surface p-5">
+                            @if (! empty($person['photo']))
+                                <img src="{{ asset($person['photo']) }}" alt="{{ $person['name'] }}" width="80" height="80" loading="lazy" class="size-20 shrink-0 rounded-full object-cover">
+                            @endif
+                            <div>
+                                <p class="font-semibold text-ink">{{ $person['name'] }}</p>
+                                @if (! empty($person['role']))
+                                    <p class="text-sm text-muted">{{ $person['role'] }}</p>
+                                @endif
+                                @if (! empty($person['bio']))
+                                    <p class="mt-2 text-sm text-body">{{ $person['bio'] }}</p>
+                                @endif
+                                @if (! empty($person['links']))
+                                    <p class="mt-2 flex flex-wrap gap-x-3 text-sm">
+                                        @foreach ($person['links'] as $label => $url)
+                                            <a href="{{ $url }}" class="link" rel="me noopener" target="_blank">{{ $label }}</a>
+                                        @endforeach
+                                    </p>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
 
             <h2 id="what-we-do">What the tools do</h2>
             <p>The <a href="{{ $primary->url() }}">image compressor</a> reduces the file size of JPG, PNG and WebP images so they load faster, fit upload limits and are easier to share. You choose a quality level or an approximate target size, keep the format or convert it, compare the result with your original and download it, without an account or software to install.</p>
-            <p>The one compressor covers every mode: <a href="{{ route('home') }}#jpg">JPG</a>, <a href="{{ route('home') }}#png">PNG</a> and <a href="{{ route('home') }}#webp">WebP</a> compression, and <a href="{{ route('home') }}#target-size">target sizes from 20KB to 2MB</a>. Our converters use the same engine with the output format pre-selected: <a href="{{ route('tools.png-to-jpg') }}">PNG to JPG</a>, <a href="{{ route('tools.jpg-to-webp') }}">JPG to WebP</a>, <a href="{{ route('tools.png-to-webp') }}">PNG to WebP</a> and <a href="{{ route('tools.webp-to-jpg') }}">WebP to JPG</a>.</p>
+            <p>The same engine powers pages set up for a single job. By format: the <a href="{{ route('tools.compress-jpeg') }}">JPEG</a>, <a href="{{ route('tools.compress-png') }}">PNG</a> and <a href="{{ route('tools.compress-webp') }}">WebP</a> compressors. By file size: compress to <a href="{{ route('tools.compress-image-to-20kb') }}">20KB</a>, <a href="{{ route('tools.compress-image-to-50kb') }}">50KB</a>, <a href="{{ route('tools.compress-image-to-100kb') }}">100KB</a>, <a href="{{ route('tools.compress-image-to-200kb') }}">200KB</a>, <a href="{{ route('tools.compress-image-to-500kb') }}">500KB</a> or <a href="{{ route('tools.compress-image-to-1mb') }}">1MB</a>. And converters with the output format pre-selected: <a href="{{ route('tools.png-to-jpg') }}">PNG to JPG</a>, <a href="{{ route('tools.jpg-to-webp') }}">JPG to WebP</a>, <a href="{{ route('tools.png-to-webp') }}">PNG to WebP</a> and <a href="{{ route('tools.webp-to-jpg') }}">WebP to JPG</a>.</p>
 
             <h2 id="how-it-works">How the compressor works</h2>
             <p>We keep images on your device wherever the browser can do the work:</p>

@@ -29,7 +29,7 @@
 <meta property="og:image:width" content="{{ $imageWidth }}">
 <meta property="og:image:height" content="{{ $imageHeight }}">
 <meta property="og:image:alt" content="{{ $seo->imageAlt() }}">
-<meta property="og:locale" content="{{ config('site.og_locale') }}">
+<meta property="og:locale" content="{{ \App\Tools\ToolPage::ogLocale((string) config('site.locale')) }}">
 @if ($seo->publishedTime)
     <meta property="article:published_time" content="{{ $seo->publishedTime }}">
 @endif

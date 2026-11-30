@@ -33,7 +33,7 @@ class CompressImageTest extends TestCase
 
     private function compress(array $data): TestResponse
     {
-        return $this->withHeader('Accept', 'application/json')->post('/process/compress', $data);
+        return $this->withHeaders(['Accept' => 'application/json', 'Sec-Fetch-Site' => 'same-origin'])->post('/process/compress', $data);
     }
 
     public function test_png_output_is_a_valid_png(): void
@@ -140,5 +140,22 @@ class CompressImageTest extends TestCase
         $this->compress(['image' => $this->image('a.jpg', 'jpeg'), 'output' => 'image/png', 'quality' => 80])->assertOk();
 
         $this->assertSame($before, $count());
+    }
+
+    public function test_requests_from_other_websites_are_rejected(): void
+    {
+        $data = ['image' => $this->image('a.jpg', 'jpeg'), 'output' => 'image/jpeg', 'quality' => 80];
+
+        $this->withHeaders(['Accept' => 'application/json', 'Sec-Fetch-Site' => 'cross-site'])->post('/process/compress', $data)->assertForbidden();
+        $this->withHeaders(['Accept' => 'application/json', 'Origin' => 'https://evil.example'])->post('/process/compress', $data)->assertForbidden();
+        $this->withHeaders(['Accept' => 'application/json'])->post('/process/compress', $data)->assertForbidden();
+    }
+
+    public function test_browsers_without_fetch_metadata_are_accepted_by_origin(): void
+    {
+        $this->withHeaders(['Accept' => 'application/json', 'Origin' => 'http://localhost'])
+            ->post('http://localhost/process/compress', ['image' => $this->image('a.jpg', 'jpeg'), 'output' => 'image/jpeg', 'quality' => 80])
+            ->assertOk()
+            ->assertCookieMissing(config('session.cookie'));
     }
 }

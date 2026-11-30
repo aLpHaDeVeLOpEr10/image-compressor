@@ -36,6 +36,23 @@ return [
 
     'founding_year' => env('SITE_FOUNDING_YEAR'),
 
+    /*
+    | Postal address shown on the About and Contact pages and in the Organization structured data, as one line,
+    | e.g. "12 Example Street, Lahore 54000". Leave empty to show none.
+    */
+
+    'address' => env('SITE_ADDRESS'),
+
+    /*
+    | The people behind the site, shown on the About page and as the Organization's founders or members in structured
+    | data. Use real people only. Each entry:
+    |   'name' => 'Full Name', 'role' => 'Founder & developer', 'bio' => 'One or two sentences of relevant experience.',
+    |   'photo' => 'images/team/full-name.webp' (square, in public/, at least 320 × 320), 'founder' => true,
+    |   'links' => ['LinkedIn' => 'https://…', 'GitHub' => 'https://…'].
+    */
+
+    'team' => [],
+
     'legal' => [
         'hosting_provider' => env('SITE_HOSTING_PROVIDER'),
         'jurisdiction' => env('SITE_JURISDICTION'),

@@ -43,6 +43,24 @@ HTML],
     'how_to_step_3_title' => 'Download the JPG',
     'how_to_step_3_text' => ['type' => 'textarea', 'value' => 'Check the result in the comparison slider, then download your .jpg file.'],
 
+    // Measured results, unique to this converter.
+    'section_1_heading' => 'Expect a bigger file: measured WebP to JPG sizes',
+    'section_1_body' => ['type' => 'html', 'value' => <<<'HTML'
+<p>Converting WebP to JPG is for compatibility, not for saving space. We converted three WebP images (saved at quality 90):</p>
+<table>
+    <thead>
+        <tr><th>Image</th><th>WebP</th><th>JPG 85</th><th>JPG 92</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Photo, 1600 × 1067</td><td>212 KB</td><td>203 KB (4% smaller)</td><td>304 KB (43% larger)</td></tr>
+        <tr><td>Screenshot, 1600 × 1000</td><td>58.7 KB</td><td>90.8 KB (55% larger)</td><td>118 KB (2× larger)</td></tr>
+        <tr><td>Logo, 800 × 800</td><td>17.4 KB</td><td>30.5 KB (75% larger)</td><td>38.4 KB (2.2× larger)</td></tr>
+    </tbody>
+</table>
+<p>Only photos stay about the same size at quality 85; screenshots and graphics grow, because JPG stores flat colours and sharp edges less efficiently. If the destination has a size limit, set a target size, and the tool will lower the JPG quality until it fits.</p>
+<p class="text-sm">Measured on our test images with the PicsCompressor server encoder (PHP GD). Your browser's encoder may give slightly different sizes, and the tool always shows the real numbers for your own image.</p>
+HTML],
+
     // Detailed guidance section.
     'details_heading' => 'What changes when WebP becomes JPG',
     'details_body' => ['type' => 'html', 'value' => <<<'HTML'

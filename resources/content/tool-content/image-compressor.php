@@ -35,16 +35,16 @@ return [
     'choose_column_use' => 'Use',
     'choose_column_why' => 'Why',
     'choose_row_1_task' => 'Upload a photo to a form with a size limit',
-    'choose_row_1_label' => 'Target size',
-    'choose_row_1_url' => '{url:home}#target-size',
+    'choose_row_1_label' => 'Compress to 100KB',
+    'choose_row_1_url' => '{url:tools.compress-image-to-100kb}',
     'choose_row_1_why' => 'Choose 100 KB (or any size from 20KB to 2MB) and JPG output.',
     'choose_row_2_task' => 'Upload a signature image',
-    'choose_row_2_label' => 'Target size',
-    'choose_row_2_url' => '{url:home}#target-size',
+    'choose_row_2_label' => 'Compress to 20KB',
+    'choose_row_2_url' => '{url:tools.compress-image-to-20kb}',
     'choose_row_2_why' => 'A custom 20 KB target suits dark ink on plain white paper.',
     'choose_row_3_task' => 'Shrink a screenshot or logo but keep transparency',
-    'choose_row_3_label' => 'PNG compression',
-    'choose_row_3_url' => '{url:home}#png',
+    'choose_row_3_label' => 'PNG compressor',
+    'choose_row_3_url' => '{url:tools.compress-png}',
     'choose_row_3_why' => 'Palette reduction keeps sharp edges and transparent areas.',
     'choose_row_4_task' => 'Speed up images on a website',
     'choose_row_4_label' => 'JPG to WebP',
@@ -86,7 +86,7 @@ HTML],
     <li><strong>Always compress from the original.</strong> Each lossy re-save compounds earlier losses.</li>
     <li><strong>JPG has no transparency.</strong> Converting a transparent image to JPG fills transparent areas with white.</li>
 </ul>
-<p>JPG output is always encoded by your browser, so the photo is not uploaded.</p>
+<p>JPG output is always encoded by your browser, so the photo is not uploaded. For a full quality guide with measured examples, open the <a href="{url:tools.compress-jpeg}">JPEG compressor</a>.</p>
 HTML],
     'jpg_figure_alt' => ['type' => 'textarea', 'value' => 'Four enlarged crops of the same photo saved as JPG at quality 90, 70, 40 and 15, with blocking and colour smearing visible at low quality'],
     'jpg_figure_caption' => ['type' => 'textarea', 'value' => 'Whole-image JPG sizes: quality 90 = 277 KB, 70 = 126 KB, 40 = 74.4 KB, 15 = 38.2 KB. Measured with the PicsCompressor server encoder; enlarged 2× so artifacts are visible.'],
@@ -99,7 +99,7 @@ HTML],
     <li><strong>At 100%</strong>, the PNG is re-saved losslessly with maximum compression.</li>
     <li><strong>Photos saved as PNG</strong> are usually far smaller as JPG, or as WebP if they need transparency. Use the <a href="{url:tools.png-to-jpg}">PNG to JPG</a> or <a href="{url:tools.png-to-webp}">PNG to WebP</a> converter.</li>
 </ul>
-<p>Palette reduction runs in your browser. Older browsers without the required features fall back to our server, which keeps transparent PNGs lossless.</p>
+<p>Palette reduction runs in your browser. Older browsers without the required features fall back to our server, which keeps transparent PNGs lossless. For tips on colours, banding and when to switch format, open the <a href="{url:tools.compress-png}">PNG compressor</a>.</p>
 HTML],
 
     'webp_heading' => 'Compress WebP images',
@@ -110,7 +110,7 @@ HTML],
     <li>Transparency is kept. Animated WebP files keep only their first frame.</li>
     <li>Some older software, upload forms and print services do not accept WebP. Use the <a href="{url:tools.webp-to-jpg}">WebP to JPG converter</a> for those.</li>
 </ul>
-<p>WebP is encoded in your browser where supported (current Chrome, Edge and Firefox); otherwise our server compresses it in memory without storing it.</p>
+<p>WebP is encoded in your browser where supported (current Chrome, Edge and Firefox); otherwise our server compresses it in memory without storing it. For quality and resizing tips, open the <a href="{url:tools.compress-webp}">WebP compressor</a>.</p>
 HTML],
 
     'target_heading' => 'Compress an image to a specific size (20KB to 2MB)',
@@ -122,12 +122,12 @@ HTML],
         <tr><th>Target</th><th>Typical use</th><th>Tip</th></tr>
     </thead>
     <tbody>
-        <tr><td>20 KB (custom)</td><td>Signature uploads, tiny ID images</td><td>Dark ink on plain white paper, cropped tightly, fits easily.</td></tr>
-        <tr><td>50 KB</td><td>Small form photos, avatars, thumbnails</td><td>Crop to the face and use a plain background.</td></tr>
-        <tr><td>100 KB</td><td>Application forms, ID and profile photos</td><td>Use JPG output; portraits around 600 × 800 pixels often fit.</td></tr>
-        <tr><td>200 KB</td><td>Document uploads, listings, web images</td><td>Resize to the size the image is displayed at first.</td></tr>
-        <tr><td>500 KB</td><td>Portfolios, large website photos</td><td>Raise the quality slider to 85–90% to keep detail.</td></tr>
-        <tr><td>1 MB</td><td>Email attachments, high-resolution photos</td><td>Many phone photos fit near full resolution as JPG or WebP.</td></tr>
+        <tr><td><a href="{url:tools.compress-image-to-20kb}">Compress to 20 KB</a></td><td>Signature uploads, tiny ID images</td><td>Dark ink on plain white paper, cropped tightly, fits easily.</td></tr>
+        <tr><td><a href="{url:tools.compress-image-to-50kb}">Compress to 50 KB</a></td><td>Small form photos, avatars, thumbnails</td><td>Crop to the face and use a plain background.</td></tr>
+        <tr><td><a href="{url:tools.compress-image-to-100kb}">Compress to 100 KB</a></td><td>Application forms, ID and profile photos</td><td>Use JPG output; portraits around 600 × 800 pixels often fit.</td></tr>
+        <tr><td><a href="{url:tools.compress-image-to-200kb}">Compress to 200 KB</a></td><td>Document uploads, listings, web images</td><td>Resize to the size the image is displayed at first.</td></tr>
+        <tr><td><a href="{url:tools.compress-image-to-500kb}">Compress to 500 KB</a></td><td>Portfolios, large website photos</td><td>Raise the quality slider to 85–90% to keep detail.</td></tr>
+        <tr><td><a href="{url:tools.compress-image-to-1mb}">Compress to 1 MB</a></td><td>Email attachments, high-resolution photos</td><td>Many phone photos fit near full resolution as JPG or WebP.</td></tr>
         <tr><td>2 MB (custom)</td><td>Near-full-resolution photos for listings</td><td>Convert large PNG screenshots to JPG or WebP first.</td></tr>
     </tbody>
 </table>

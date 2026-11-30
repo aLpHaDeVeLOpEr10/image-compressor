@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Tool;
 use App\Models\User;
+use App\Tools\ToolContentSynchronizer;
 use App\Tools\ToolRegistry;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -198,5 +199,41 @@ class ChildToolTest extends TestCase
     {
         $this->get('/es/does-not-exist')->assertNotFound();
         $this->get('/xx/png-a-jpg')->assertNotFound();
+    }
+
+    public function test_child_cannot_be_created_with_the_parents_meta_title_or_description(): void
+    {
+        $parent = app(ToolContentSynchronizer::class)->recordFor('png-to-jpg');
+
+        $this->createChild('png-to-jpg', ['meta_title' => $parent->meta_title, 'meta_description' => $parent->meta_description])
+            ->assertSessionHasErrors(['meta_title', 'meta_description']);
+
+        $this->assertDatabaseMissing('tools', ['key' => 'png-to-jpg--es']);
+    }
+
+    public function test_child_cannot_be_updated_back_to_the_parents_meta_title(): void
+    {
+        $this->createChild('png-to-jpg');
+        $child = Tool::with('parent')->where('key', 'png-to-jpg--es')->firstOrFail();
+
+        $this->actingAs($this->admin)->put("/admin/tools/{$child->key}", [
+            'name' => $child->name,
+            'slug' => $child->slug,
+            'status' => $child->status,
+            'meta_title' => $child->parent->meta_title,
+            'meta_description' => $child->meta_description,
+        ])->assertSessionHasErrors('meta_title');
+
+        $this->assertSame('Convertir PNG a JPG gratis', $child->fresh()->meta_title);
+    }
+
+    public function test_og_locale_follows_the_page_language(): void
+    {
+        $this->createChild('png-to-jpg');
+        $this->createChild('png-to-jpg', ['locale' => 'br', 'slug' => 'png-para-jpg', 'meta_title' => 'Converter PNG para JPG', 'meta_description' => 'Converta PNG para JPG no navegador.']);
+
+        $this->get('/tools/png-to-jpg')->assertOk()->assertSee('<meta property="og:locale" content="en_US">', false);
+        $this->get('/es/png-a-jpg')->assertOk()->assertSee('<meta property="og:locale" content="es_ES">', false);
+        $this->get('/br/png-para-jpg')->assertOk()->assertSee('<meta property="og:locale" content="pt_BR">', false);
     }
 }

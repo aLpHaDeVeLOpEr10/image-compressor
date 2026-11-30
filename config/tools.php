@@ -28,6 +28,15 @@ return [
 
     'pages' => [
         'image-compressor',
+        'compress-jpeg',
+        'compress-png',
+        'compress-webp',
+        'compress-image-to-20kb',
+        'compress-image-to-50kb',
+        'compress-image-to-100kb',
+        'compress-image-to-200kb',
+        'compress-image-to-500kb',
+        'compress-image-to-1mb',
         'png-to-jpg',
         'jpg-to-webp',
         'png-to-webp',
@@ -40,6 +49,8 @@ return [
     */
     'categories' => [
         'general' => 'Image compressor',
+        'compress' => 'Compress by format',
+        'size' => 'Compress to a size',
         'convert' => 'Converters',
         'text' => 'Text tools',
     ],
@@ -79,6 +90,22 @@ return [
     */
     'language_tags' => [
         'br' => 'pt-BR',
+    ],
+
+    /*
+    | Open Graph locales for languages whose usual territory code differs from the language code. Other languages use
+    | language_LANGUAGE (es → es_ES, pt → pt_PT); tags with a region use it (pt-BR → pt_BR).
+    */
+    'og_locales' => [
+        'ar' => 'ar_AR',
+        'bn' => 'bn_IN',
+        'hi' => 'hi_IN',
+        'ja' => 'ja_JP',
+        'ko' => 'ko_KR',
+        'uk' => 'uk_UA',
+        'ur' => 'ur_PK',
+        'vi' => 'vi_VN',
+        'zh' => 'zh_CN',
     ],
 
     'navigation' => [

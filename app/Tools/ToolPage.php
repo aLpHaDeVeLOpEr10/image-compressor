@@ -135,6 +135,24 @@ final readonly class ToolPage
     }
 
     /**
+     * The Open Graph locale (language_TERRITORY) for a language tag, e.g. "es" → "es_ES", "pt-BR" → "pt_BR".
+     */
+    public static function ogLocale(string $languageTag): string
+    {
+        if ($languageTag === self::defaultLocale()) {
+            return (string) config('site.og_locale');
+        }
+
+        if (str_contains($languageTag, '-')) {
+            [$language, $territory] = explode('-', $languageTag, 2);
+
+            return strtolower($language).'_'.strtoupper($territory);
+        }
+
+        return (string) (config("tools.og_locales.{$languageTag}") ?? strtolower($languageTag).'_'.strtoupper($languageTag));
+    }
+
+    /**
      * The site's main language, even while a language version has switched site.locale for its request.
      */
     public static function defaultLocale(): string

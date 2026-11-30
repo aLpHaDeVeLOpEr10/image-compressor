@@ -280,4 +280,34 @@ class AdminToolEditorTest extends TestCase
 
         $this->assertDatabaseCount('tools', 0);
     }
+
+    public function test_saving_without_changes_keeps_the_content_updated_date(): void
+    {
+        $this->actingAs($this->admin)->put('/admin/tools/png-to-jpg', $this->payload())->assertSessionHasNoErrors();
+        $tool = Tool::where('key', 'png-to-jpg')->firstOrFail();
+        $tool->forceFill(['content_updated_at' => '2026-10-01 12:00:00'])->save();
+
+        $this->travelTo('2026-11-01');
+        $this->put('/admin/tools/png-to-jpg', $this->payload())->assertSessionHasNoErrors();
+        $this->assertSame('2026-10-01', $tool->fresh()->content_updated_at->toDateString());
+
+        $this->put('/admin/tools/png-to-jpg', $this->payload(['meta_description' => 'A rewritten description.']))->assertSessionHasNoErrors();
+        $this->assertSame('2026-11-01', $tool->fresh()->content_updated_at->toDateString());
+    }
+
+    public function test_editing_a_content_field_moves_the_sitemap_lastmod(): void
+    {
+        $this->actingAs($this->admin)->put('/admin/tools/png-to-jpg', $this->payload())->assertSessionHasNoErrors();
+        Tool::where('key', 'png-to-jpg')->firstOrFail()->forceFill(['content_updated_at' => '2026-10-01 12:00:00'])->save();
+
+        $this->travelTo('2026-11-01');
+        $fields = $this->payload()['fields'];
+        $fields[0]['value'] = 'A new heading';
+        $this->put('/admin/tools/png-to-jpg', $this->payload(['fields' => $fields]))->assertSessionHasNoErrors();
+        $this->app->forgetInstance(ToolRegistry::class);
+
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('#<loc>'.preg_quote(url('/tools/png-to-jpg'), '#').'</loc>\s*<lastmod>2026-11-01</lastmod>#', $sitemap);
+    }
 }

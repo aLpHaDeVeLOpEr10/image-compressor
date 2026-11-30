@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
     {
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+
+            // Pin generated URLs (canonicals, hreflang, sitemap) to APP_URL so www or /index.php requests can't self-canonicalise.
+            URL::forceRootUrl(config('app.url'));
         }
 
         RateLimiter::for('compress', fn (Request $request) => Limit::perMinute(config('compressor.rate_limit_per_minute'))

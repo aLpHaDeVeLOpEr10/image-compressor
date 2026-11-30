@@ -63,6 +63,9 @@
                 <div class="card p-5">
                     <h2 class="text-base font-semibold">Who you are writing to</h2>
                     <p class="mt-2 text-sm leading-6 text-muted">Messages go to the team that builds and runs {{ config('site.brand') }}. Learn more <a href="{{ route('pages.about') }}" class="link">about us</a>.</p>
+                    @if ($address = \App\Support\SiteIdentity::value('address'))
+                        <address class="mt-3 text-sm leading-6 not-italic text-body">{{ \App\Support\SiteIdentity::operatorName() }}<br>{{ $address }}</address>
+                    @endif
                 </div>
                 <div class="card p-5">
                     <h2 class="text-base font-semibold">Before you write</h2>

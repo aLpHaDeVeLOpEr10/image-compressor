@@ -56,7 +56,7 @@ class PageController extends Controller
         $groups = require resource_path('content/faq.php');
 
         $seo = $this->seo(
-            'Image Compression FAQ',
+            'Image Compression FAQ: Quality, KB Limits & Formats',
             'Answers to common questions about compressing JPG, PNG and WebP images, quality loss, target file sizes, privacy, limits and downloads.',
             'pages.faq',
         )->asPage('FAQPage');

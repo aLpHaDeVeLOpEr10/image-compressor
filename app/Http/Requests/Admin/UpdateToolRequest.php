@@ -35,8 +35,10 @@ class UpdateToolRequest extends FormRequest
                 default => ['required', 'string', 'max:100', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn($this->otherToolSlugs())],
             },
             'status' => ['required', Rule::in($isPrimary ? [Tool::STATUS_PUBLISHED] : array_keys(Tool::STATUSES))],
-            'meta_title' => ['required', 'string', 'max:120'],
-            'meta_description' => ['required', 'string', 'max:300'],
+            ...($child !== null ? StoreChildToolRequest::translatedMetaRules($child->parent) : [
+                'meta_title' => ['required', 'string', 'max:120'],
+                'meta_description' => ['required', 'string', 'max:300'],
+            ]),
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_image' => ['boolean'],
             'fields' => ['array', 'max:1000'],
@@ -52,7 +54,7 @@ class UpdateToolRequest extends FormRequest
     public function messages(): array
     {
         return [
-            ...($this->childTool() ? StoreChildToolRequest::childSlugMessages() : []),
+            ...($this->childTool() ? [...StoreChildToolRequest::childSlugMessages(), ...StoreChildToolRequest::translatedMetaMessages()] : []),
             'slug.regex' => 'The slug may only contain lowercase letters, numbers and single dashes.',
             'slug.not_in' => 'Another tool already uses this slug.',
             'slug.prohibited' => 'The homepage tool is always served at /.',

@@ -11,7 +11,7 @@ return [
     'category' => 'convert',
     'name' => 'WebP to JPG Converter',
     'icon' => 'refresh',
-    'title' => 'WebP to JPG Converter: Convert WebP to JPG Free',
+    'title' => 'WebP to JPG Converter – Free, Runs in Your Browser',
     'description' => 'Convert WebP to JPG online for free. Open and upload WebP images in apps, forms and print services that only accept JPG. Runs in your browser, no sign-up.',
     'updated_at' => '2026-09-16',
     'figure' => 'webp-to-jpg-sizes',

@@ -11,7 +11,7 @@ return [
     'category' => 'convert',
     'name' => 'PNG to JPG Converter',
     'icon' => 'refresh',
-    'title' => 'PNG to JPG Converter: Convert PNG to JPG Free',
+    'title' => 'PNG to JPG Converter – Free, Online, Set Quality or Size',
     'description' => 'Convert PNG to JPG online for free in your browser. Shrink photos and screenshots saved as PNG, set quality or a target size, and download a .jpg file.',
     'updated_at' => '2026-09-16',
     'figure' => 'png-to-jpg-transparency',

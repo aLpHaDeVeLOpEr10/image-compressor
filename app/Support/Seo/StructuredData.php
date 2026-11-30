@@ -38,6 +38,15 @@ final class StructuredData
     public static function organization(): array
     {
         $country = SiteIdentity::value('country');
+        $address = SiteIdentity::value('address');
+        $people = collect(config('site.team', []))->filter(fn (array $person) => trim($person['name'] ?? '') !== '');
+        $person = fn (array $person) => array_filter([
+            '@type' => 'Person',
+            'name' => $person['name'],
+            'jobTitle' => $person['role'] ?? null,
+            'image' => ! empty($person['photo']) ? asset($person['photo']) : null,
+            'sameAs' => array_values($person['links'] ?? []) ?: null,
+        ]);
 
         return array_filter([
             '@type' => 'Organization',
@@ -57,7 +66,9 @@ final class StructuredData
             ],
             'image' => ['@id' => self::homeUrl().'#logo'],
             'foundingDate' => SiteIdentity::value('founding_year'),
-            'address' => $country ? ['@type' => 'PostalAddress', 'addressCountry' => $country] : null,
+            'address' => $country || $address ? array_filter(['@type' => 'PostalAddress', 'streetAddress' => $address, 'addressCountry' => $country]) : null,
+            'founder' => $people->filter(fn (array $member) => ! empty($member['founder']))->map($person)->values()->all() ?: null,
+            'member' => $people->reject(fn (array $member) => ! empty($member['founder']))->map($person)->values()->all() ?: null,
             'contactPoint' => [
                 '@type' => 'ContactPoint',
                 'contactType' => 'customer support',

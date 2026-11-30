@@ -43,6 +43,24 @@ HTML],
     'how_to_step_3_title' => 'Check and download',
     'how_to_step_3_text' => ['type' => 'textarea', 'value' => 'Compare edges and backgrounds with the slider, then download your .jpg file.'],
 
+    // Measured results, unique to this converter.
+    'section_1_heading' => 'What PNG to JPG does to different images',
+    'section_1_body' => ['type' => 'html', 'value' => <<<'HTML'
+<p>Converting to JPG is not always a saving. We converted three typical PNGs at JPG quality 85:</p>
+<table>
+    <thead>
+        <tr><th>Image</th><th>PNG</th><th>JPG (quality 85)</th><th>Change</th></tr>
+    </thead>
+    <tbody>
+        <tr><td>Photo, 1600 × 1067</td><td>448 KB</td><td>206 KB</td><td>54% smaller</td></tr>
+        <tr><td>Screenshot, 1600 × 1000</td><td>196 KB</td><td>90.6 KB</td><td>54% smaller</td></tr>
+        <tr><td>Logo with transparency, 800 × 800</td><td>13.7 KB</td><td>31.0 KB</td><td>2.3× larger, and the background turns white</td></tr>
+    </tbody>
+</table>
+<p>Photos and busy screenshots shrink by about half. Flat graphics such as logos get <strong>larger</strong>, because PNG stores large areas of one colour very efficiently and JPG does not. Keep logos as PNG and make them smaller with the <a href="{url:tools.compress-png}">PNG compressor</a> instead.</p>
+<p class="text-sm">Measured on our test images with the PicsCompressor server encoder (PHP GD). Your browser's encoder may give slightly different sizes, and the tool always shows the real numbers for your own image.</p>
+HTML],
+
     // Detailed guidance section.
     'details_heading' => 'Transparency, quality and when to keep PNG',
     'details_body' => ['type' => 'html', 'value' => <<<'HTML'

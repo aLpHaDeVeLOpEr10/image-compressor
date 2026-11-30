@@ -30,8 +30,7 @@ class StoreChildToolRequest extends FormRequest
             'name' => ['required', 'string', 'max:100'],
             'slug' => self::childSlugRules($this->isHomepage(), (string) $this->input('locale')),
             'status' => ['required', Rule::in(array_keys(Tool::STATUSES))],
-            'meta_title' => ['required', 'string', 'max:120'],
-            'meta_description' => ['required', 'string', 'max:300'],
+            ...self::translatedMetaRules($parent),
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
@@ -43,7 +42,32 @@ class StoreChildToolRequest extends FormRequest
     {
         return [
             ...self::childSlugMessages(),
+            ...self::translatedMetaMessages(),
             'locale.unique' => 'This tool already has a version in that language.',
+        ];
+    }
+
+    /**
+     * Meta title and description rules for a language version: they must be translated, not left as the parent's.
+     *
+     * @return array{meta_title: array<int, mixed>, meta_description: array<int, mixed>}
+     */
+    public static function translatedMetaRules(?Tool $parent): array
+    {
+        return [
+            'meta_title' => ['required', 'string', 'max:120', Rule::notIn(array_filter([$parent?->meta_title]))],
+            'meta_description' => ['required', 'string', 'max:300', Rule::notIn(array_filter([$parent?->meta_description]))],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function translatedMetaMessages(): array
+    {
+        return [
+            'meta_title.not_in' => 'Translate the meta title. It is still the same as the original tool\'s.',
+            'meta_description.not_in' => 'Translate the meta description. It is still the same as the original tool\'s.',
         ];
     }
 

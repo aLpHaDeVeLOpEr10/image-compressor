@@ -1,4 +1,4 @@
-<x-layouts.prose :seo="$seo" :title="$title" description="Which cookies {{ config('site.brand') }} uses, why they are needed and how you can manage them." updated="2026-09-16">
+<x-layouts.prose :seo="$seo" :title="$title" description="Which cookies {{ config('site.brand') }} uses, why they are needed and how you can manage them." updated="2026-11-30">
     <p>This Cookie Policy explains how {{ config('site.brand') }} (<a href="{{ route('home') }}">{{ route('home') }}</a>) uses cookies. It should be read together with our <a href="{{ route('pages.privacy-policy') }}">Privacy Policy</a>.</p>
 
     <h2 id="what-are-cookies">What cookies are</h2>
@@ -6,7 +6,7 @@
     <p>Cookies set by the website you are visiting are called first-party cookies, while cookies set by another service are called third-party cookies. Session cookies are deleted when you close your browser, and persistent cookies remain until they expire or you delete them.</p>
 
     <h2 id="essential-cookies">Essential cookies</h2>
-    <p>These cookies are strictly necessary for the website to function securely. They do not track you across other websites.</p>
+    <p>These cookies are strictly necessary for the website to function securely. They do not track you across other websites. They are set only when you open the <a href="{{ route('pages.contact') }}">contact page</a>; the image tools and other pages set no essential cookies.</p>
     <table>
         <thead>
             <tr>
@@ -18,12 +18,12 @@
         <tbody>
             <tr>
                 <td><code>XSRF-TOKEN</code></td>
-                <td>Protects forms and requests against cross-site request forgery (CSRF).</td>
+                <td>Protects the contact form against cross-site request forgery (CSRF).</td>
                 <td>{{ config('session.lifetime') }} minutes</td>
             </tr>
             <tr>
                 <td><code>{{ config('session.cookie') }}</code></td>
-                <td>Maintains session state and security for forms, such as the contact form.</td>
+                <td>Maintains session state and security for the contact form.</td>
                 <td>Expires after {{ config('session.lifetime') }} minutes of inactivity or when you close your browser</td>
             </tr>
         </tbody>
