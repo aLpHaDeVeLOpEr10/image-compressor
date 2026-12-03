@@ -57,6 +57,9 @@ HTML],
 
 <h3>For your own website</h3>
 <p>500 KB is generous for one image on a page. If page speed matters, resize hero images to the width they are displayed at and consider WebP; the <a href="{url:tools.compress-webp}">WebP compressor</a> and <a href="{url:tools.jpg-to-webp}">JPG to WebP converter</a> can get the same image well under 200 KB.</p>
+
+<h3>Other sizes</h3>
+<p>Need a different limit? Try <a href="{url:tools.compress-image-to-200kb}">compress to 200 KB</a> or <a href="{url:tools.compress-image-to-1mb}">compress to 1 MB</a>, or use the <a href="{url:home}">image compressor</a> to set any size from 5 KB to 20 MB.</p>
 HTML],
 
     // Benefits grid. Icons are names from resources/views/components/ui/icon.blade.php.

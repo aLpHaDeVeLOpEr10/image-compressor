@@ -3,7 +3,9 @@
     $site = $registry->siteContent();
     $linkList = fn (string $prefix) => collect(\App\Tools\ToolContent::list($site, $prefix, ['label', 'url']))->mapWithKeys(fn (array $link) => [$link['label'] => $link['url']])->all();
     $columns = array_filter([
-        $site['site_footer_tools_heading'] ?? '' => $registry->all()->map(fn ($tool) => $registry->localized($tool->key, app()->getLocale()))->mapWithKeys(fn ($tool) => [$tool->name => $tool->url()])->all(),
+        // Image tools only: the text tools (invisible character) are linked from their own pages, so the footer keeps link
+        // equity inside the image cluster.
+        $site['site_footer_tools_heading'] ?? '' => $registry->all()->reject(fn ($tool) => $tool->category === 'text')->map(fn ($tool) => $registry->localized($tool->key, app()->getLocale()))->mapWithKeys(fn ($tool) => [$tool->name => $tool->url()])->all(),
         $site['site_footer_company_heading'] ?? '' => $linkList('site_footer_company'),
         $site['site_footer_legal_heading'] ?? '' => $linkList('site_footer_legal'),
     ], fn (array $links, string $heading) => $heading !== '' && $links !== [], ARRAY_FILTER_USE_BOTH);

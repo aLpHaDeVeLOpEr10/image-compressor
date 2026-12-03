@@ -25,7 +25,7 @@ class CompressImageRequest extends FormRequest
                 'file',
                 'max:'.($config['max_upload_mb'] * 1024),
                 'mimes:jpg,jpeg,png,webp',
-                'mimetypes:'.implode(',', array_keys($config['formats'])),
+                'mimetypes:'.implode(',', array_keys(array_filter($config['formats'], fn (array $format) => empty($format['opt_in'])))),
             ],
             'output' => ['required', Rule::in(['image/png', 'image/jpeg', 'image/webp'])],
             'quality' => ['required', 'integer', "between:{$config['min_quality']},{$config['max_quality']}"],

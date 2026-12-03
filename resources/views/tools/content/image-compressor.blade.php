@@ -2,7 +2,7 @@
     $steps = \App\Tools\ToolContent::list($content, 'how_to_step', ['title', 'text']);
     $sections = [
         ['id' => 'modes', 'key' => 'modes', 'muted' => true, 'figure' => null],
-        ['id' => 'jpg', 'key' => 'jpg', 'muted' => false, 'figure' => 'jpg-quality-ladder'],
+        ['id' => 'jpg', 'key' => 'jpg', 'muted' => false, 'figure' => null],
         ['id' => 'png', 'key' => 'png', 'muted' => true, 'figure' => null],
         ['id' => 'webp', 'key' => 'webp', 'muted' => false, 'figure' => null],
         ['id' => 'target-size', 'key' => 'target', 'muted' => true, 'figure' => 'target-100kb'],

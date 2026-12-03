@@ -107,7 +107,7 @@ class SeoController extends Controller
             '',
             '> '.config('site.description'),
             '',
-            (SiteIdentity::value('company_name') && SiteIdentity::value('company_name') !== $brand ? "{$brand} is operated by ".SiteIdentity::value('company_name').'. ' : '').'JPG compression runs in the visitor\'s browser; WebP and PNG output also run in the browser where supported, with an in-memory server fallback that does not store images. Supported inputs: JPG/JPEG, PNG and WebP up to '.config('compressor.max_upload_mb').' MB, one image at a time. Target sizes are approximate, with 1 KB = 1,024 bytes.',
+            (SiteIdentity::value('company_name') && SiteIdentity::value('company_name') !== $brand ? "{$brand} is operated by ".SiteIdentity::value('company_name').'. ' : '').'JPG compression runs in the visitor\'s browser; WebP and PNG output also run in the browser where supported, with an in-memory server fallback that does not store images. Supported inputs: JPG/JPEG, PNG and WebP up to '.config('compressor.max_upload_mb').' MB each, up to '.config('compressor.max_batch').' images per batch with a ZIP download. Target sizes are approximate, with 1 KB = 1,024 bytes.',
             '',
         ];
 

@@ -20,6 +20,8 @@ class PublicPagesTest extends TestCase
         $tools = [
             'compress-jpeg', 'compress-png', 'compress-webp',
             'compress-image-to-20kb', 'compress-image-to-50kb', 'compress-image-to-100kb', 'compress-image-to-200kb', 'compress-image-to-500kb', 'compress-image-to-1mb',
+            'mb-to-kb', 'compress-signature', 'compress-photo-for-online-form',
+            'resize-image', 'resize-image-to-pixels', 'passport-photo-size-reducer', 'avif-to-jpg', 'jpg-to-png',
             'png-to-jpg', 'jpg-to-webp', 'png-to-webp', 'webp-to-jpg', 'invisible-character',
         ];
 
@@ -82,7 +84,7 @@ class PublicPagesTest extends TestCase
             ->assertSee('id="webp"', false)
             ->assertSee('id="target-size"', false)
             ->assertSee(url('/tools/png-to-jpg'))
-            ->assertSeeInOrder(['id="related-tools-heading"', url('/tools/webp-to-jpg'), url('/tools/invisible-character')], false);
+            ->assertSeeInOrder(['id="related-tools-heading"', url('/tools/compress-jpeg'), url('/tools/compress-image-to-100kb'), url('/tools/png-to-jpg')], false);
 
         $this->get('/sitemap.xml')->assertDontSee('/tools/image-compressor');
     }
@@ -217,6 +219,92 @@ class PublicPagesTest extends TestCase
         $this->get('/tools/compress-image-to-20kb')
             ->assertOk()
             ->assertSee('name="target" value="custom" class="sr-only" data-target-custom-radio checked', false);
+    }
+
+    public function test_avif_is_only_accepted_on_pages_that_opt_in(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('.avif', false);
+
+        $this->get('/tools/avif-to-jpg')
+            ->assertOk()
+            ->assertSee('accept=".avif,image/avif"', false)
+            ->assertSee('name="output" value="image/jpeg" class="sr-only" checked', false)
+            ->assertDontSee('name="output" value="original"', false)
+            ->assertDontSee('name="output" value="image/webp"', false);
+    }
+
+    public function test_jpg_to_png_offers_only_lossless_png_output(): void
+    {
+        $this->get('/tools/jpg-to-png')
+            ->assertOk()
+            ->assertSee('accept=".jpg,.jpeg,image/jpeg"', false)
+            ->assertSee('name="output" value="image/png" class="sr-only" checked', false)
+            ->assertSee('name="quality" min="10" max="100" step="1" value="100"', false)
+            ->assertDontSee('name="output" value="image/jpeg"', false);
+
+        $this->get('/')->assertOk()->assertDontSee('name="output" value="image/png"', false);
+    }
+
+    public function test_resize_and_crop_controls_appear_only_on_resize_pages(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('data-frame-width', false);
+
+        $this->get('/tools/resize-image')
+            ->assertOk()
+            ->assertSee('data-frame-width', false)
+            ->assertSee('name="frame_preset" value="1" class="sr-only" data-frame-preset checked', false)
+            ->assertSee('name="frame_lock" value="1" class="size-4 rounded border-line-strong text-brand-600" data-frame-lock checked', false);
+
+        $this->get('/tools/resize-image-to-pixels')->assertOk()->assertSee('1920 × 1080')->assertSee('data-frame-zoom', false);
+
+        $passport = $this->get('/tools/passport-photo-size-reducer')->assertOk();
+        $passport->assertSee('35 × 45 mm · 700 × 900')->assertDontSee('data-frame-lock checked', false);
+        $passport->assertSee('https://www.gov.uk/photos-for-passports', false);
+    }
+
+    public function test_batch_upload_is_offered_except_on_resize_and_crop_pages(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-file-input aria-describedby="upload-help"  multiple', false)
+            ->assertSee('You can select up to 20 images at once.')
+            ->assertSee('data-batch-panel', false)
+            ->assertSee('data-stage="batch-result"', false);
+
+        $this->get('/tools/png-to-jpg')->assertOk()->assertSee('Select or drop up to 20 PNG files');
+        $this->get('/tools/webp-to-jpg')->assertOk()->assertSee('Convert up to 20 images at once');
+
+        foreach (['/tools/resize-image', '/tools/passport-photo-size-reducer'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('data-batch-panel', false)->assertDontSee('You can select up to');
+        }
+    }
+
+    public function test_privacy_claim_is_shown_inside_the_upload_box(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Private: in modern browsers your images never leave your device.');
+    }
+
+    public function test_image_pages_do_not_link_to_the_text_tools(): void
+    {
+        foreach (['/', '/tools/compress-jpeg', '/tools/png-to-jpg'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('href="'.url('/tools/invisible-character').'"', false);
+        }
+
+        $this->get('/tools/invisible-character')->assertOk();
+    }
+
+    public function test_target_size_pages_link_to_their_neighbours_and_the_hub(): void
+    {
+        $chain = ['20kb', '50kb', '100kb', '200kb', '500kb', '1mb'];
+
+        foreach ($chain as $index => $size) {
+            $response = $this->get("/tools/compress-image-to-{$size}")->assertOk();
+            $response->assertSee('<a href="'.url('/').'">image compressor</a>', false);
+
+            foreach (array_filter([$chain[$index - 1] ?? null, $chain[$index + 1] ?? null]) as $neighbour) {
+                $response->assertSee('href="'.url("/tools/compress-image-to-{$neighbour}").'">compress to', false);
+            }
+        }
     }
 
     public function test_homepage_sections_link_down_to_their_landing_pages(): void
@@ -357,9 +445,18 @@ class PublicPagesTest extends TestCase
 
         $this->assertEmpty($response->headers->getCookies(), 'Public pages must not set cookies');
         $this->assertStringContainsString('public', (string) $response->headers->get('Cache-Control'));
-        $this->assertStringContainsString('max-age=300', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-cache', (string) $response->headers->get('Cache-Control'));
         $response->assertHeader('ETag');
         $this->assertStringNotContainsString('name="csrf-token"', $response->getContent());
+    }
+
+    public function test_unchanged_public_pages_are_revalidated_with_a_304(): void
+    {
+        // @fonts prints its preload tag only on the first render in a process, so warm up before taking the ETag.
+        $this->get('/tools/png-to-jpg')->assertOk();
+        $etag = $this->get('/tools/png-to-jpg')->assertOk()->headers->get('ETag');
+
+        $this->withHeader('If-None-Match', $etag)->get('/tools/png-to-jpg')->assertStatus(304);
     }
 
     public function test_contact_page_keeps_its_session_for_the_form(): void

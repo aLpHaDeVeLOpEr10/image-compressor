@@ -20,13 +20,34 @@ return [
         'image/jpeg' => ['label' => 'JPEG', 'upload_label' => 'JPG, JPEG', 'extensions' => ['jpg', 'jpeg']],
         'image/png' => ['label' => 'PNG', 'upload_label' => 'PNG', 'extensions' => ['png']],
         'image/webp' => ['label' => 'WebP', 'upload_label' => 'WebP', 'extensions' => ['webp']],
+        // Opt-in formats are accepted only on pages that list them in widget_options.input. They are decoded by the
+        // browser and never sent to the server, so those pages must offer only browser-encoded output (JPG).
+        'image/avif' => ['label' => 'AVIF', 'upload_label' => 'AVIF', 'extensions' => ['avif'], 'opt_in' => true],
     ],
 
     'output_formats' => [
         'original' => 'Same as original',
         'image/jpeg' => 'JPG',
         'image/webp' => 'WebP',
+        'image/png' => 'PNG',
     ],
+
+    /*
+    | Output choices shown when a page does not set widget_options.outputs. PNG output for JPG/WebP input is only
+    | offered on pages that ask for it, such as JPG to PNG.
+    */
+    'default_outputs' => ['original', 'image/jpeg', 'image/webp'],
+
+    /*
+    | Largest width or height the resize and crop controls accept.
+    */
+    'max_dimension' => 10000,
+
+    /*
+    | Most images that can be compressed together in one batch. Batches are processed one image at a time in the
+    | browser and offered as individual downloads and one ZIP file. Pages with resize or crop controls do not batch.
+    */
+    'max_batch' => 20,
 
     'target_presets' => [
         50 => '50 KB',

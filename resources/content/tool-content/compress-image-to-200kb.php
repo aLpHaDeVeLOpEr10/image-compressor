@@ -63,6 +63,9 @@ HTML],
 
 <h3>For websites, consider WebP</h3>
 <p>If the image is for your own site, WebP usually looks better than JPG at the same size. Use the <a href="{url:tools.jpg-to-webp}">JPG to WebP converter</a>, or switch the output format to WebP here.</p>
+
+<h3>Other sizes</h3>
+<p>Need a different limit? Try <a href="{url:tools.compress-image-to-100kb}">compress to 100 KB</a> or <a href="{url:tools.compress-image-to-500kb}">compress to 500 KB</a>, or use the <a href="{url:home}">image compressor</a> to set any size from 5 KB to 20 MB.</p>
 HTML],
 
     // Benefits grid. Icons are names from resources/views/components/ui/icon.blade.php.

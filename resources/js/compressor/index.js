@@ -1,7 +1,8 @@
 import { track } from '../analytics.js';
 import { initComparison } from './comparison.js';
-import { CompressionError, compressInBrowser, compressOnServer, setEngineMessages, supportsWebpEncoding, usesServer } from './engine.js';
+import { CompressionError, compressInBrowser, compressOnServer, frameToFile, renderFrame, setEngineMessages, supportsWebpEncoding, usesServer } from './engine.js';
 import { detectMime, formatBytes, formatDimensions, formatPercent, FORMAT_LABELS, loadImage, outputFilename } from './utils.js';
+import { createZip, uniqueNames } from './zip.js';
 
 /**
  * Fallback text for messages; the page passes the admin-managed versions in settings.messages.
@@ -9,7 +10,7 @@ import { detectMime, formatBytes, formatDimensions, formatPercent, FORMAT_LABELS
  */
 const DEFAULT_MESSAGES = {
     unsupported: 'Please upload a JPG, PNG, or WebP image.',
-    wrong_format: 'This tool only accepts :formats images. Please upload a :formats file.',
+    wrong_format: 'This tool only accepts :formats images. Please choose an image in that format.',
     too_large: 'Your image exceeds the maximum allowed file size of :mb MB.',
     invalid: "We couldn't process this image. Please try another file.",
     too_many_pixels: 'This image has very large dimensions and cannot be processed. Please resize it and try again.',
@@ -26,6 +27,7 @@ const DEFAULT_MESSAGES = {
     quality_default: 'Lower quality produces smaller files. 70–85% is a good balance for most photos.',
     same_format: 'Same (:format)',
     png_help: 'PNG output reduces colours to a palette of up to 256 and keeps transparency. For photos, JPG or WebP is usually much smaller.',
+    png_lossless: 'At 100% the PNG is lossless and keeps every colour. Lower quality reduces colours to a palette for a smaller file.',
     png_server: 'Your browser cannot run PNG compression, so PNG output is processed on our server.',
     webp_help: 'WebP supports transparency and is often smaller than JPG or PNG.',
     webp_server: 'Your browser cannot create WebP files, so WebP output is processed on our server.',
@@ -45,6 +47,26 @@ const DEFAULT_MESSAGES = {
     processed_server: 'Compressed on our server in memory. The image was not stored.',
     processed_browser: 'Compressed in your browser. The image was not uploaded.',
     ready: 'Ready for a new image.',
+    frame_invalid: 'Enter a width and height between 16 and :max pixels.',
+    frame_too_many_pixels: 'That size is too large to process. Choose a smaller width and height.',
+    framed: 'Resized to :size.',
+    batch_count: ':count images',
+    batch_loaded: ':count images ready. Choose settings and compress them all.',
+    batch_skipped: ':name was skipped: :reason',
+    batch_too_many: 'Only the first :max images were added. Compress the rest in another batch.',
+    batch_compress: 'Compress :count Images',
+    batch_waiting: 'Waiting',
+    batch_working: 'Compressing…',
+    batch_progress: 'Compressing image :current of :total…',
+    batch_done: 'Compressed :count images. You saved :percent',
+    batch_done_larger: 'Compressed :count images. The total is :percent larger',
+    batch_detail: 'Total: :original → :compressed',
+    batch_failed: 'Could not be compressed',
+    batch_target_missed: 'Target not reached',
+    batch_larger: 'Larger than the original',
+    batch_download: 'Download',
+    batch_zip_name: 'compressed-images.zip',
+    batch_zip_preparing: 'Preparing ZIP…',
 };
 
 const fillTokens = (template, values = {}) => template.replace(/:([a-z_]+)/g, (token, name) => (name in values ? String(values[name]) : token));
@@ -84,6 +106,34 @@ class Compressor {
             targetSummary: root.querySelector('[data-target-summary]'),
             originalFormatLabel: root.querySelector('[data-original-format-label]'),
             outputHelp: root.querySelector('[data-output-help]'),
+            batch: root.querySelector('[data-batch-panel]')
+                ? {
+                      panel: root.querySelector('[data-batch-panel]'),
+                      single: root.querySelector('[data-single-panel]'),
+                      count: root.querySelector('[data-batch-count]'),
+                      list: root.querySelector('[data-batch-list]'),
+                      skipped: root.querySelector('[data-batch-skipped]'),
+                      headline: root.querySelector('[data-batch-headline]'),
+                      detail: root.querySelector('[data-batch-detail]'),
+                      results: root.querySelector('[data-batch-results]'),
+                      zip: root.querySelector('[data-batch-zip]'),
+                      zipLabel: root.querySelector('[data-batch-zip-label]'),
+                  }
+                : null,
+            frame: root.querySelector('[data-frame]')
+                ? {
+                      presets: [...root.querySelectorAll('[data-frame-preset]')],
+                      width: root.querySelector('[data-frame-width]'),
+                      height: root.querySelector('[data-frame-height]'),
+                      lock: root.querySelector('[data-frame-lock]'),
+                      position: root.querySelector('[data-frame-position]'),
+                      zoom: root.querySelector('[data-frame-zoom]'),
+                      x: root.querySelector('[data-frame-x]'),
+                      y: root.querySelector('[data-frame-y]'),
+                      error: root.querySelector('[data-frame-error]'),
+                      preview: root.querySelector('[data-frame-preview]'),
+                  }
+                : null,
             compressButton: root.querySelector('[data-compress-button]'),
             compressLabel: root.querySelector('[data-compress-label]'),
             spinner: root.querySelector('[data-spinner]'),
@@ -103,7 +153,7 @@ class Compressor {
             },
         };
 
-        this.originalFormatText = this.el.originalFormatLabel.textContent.trim();
+        this.originalFormatText = this.el.originalFormatLabel?.textContent.trim() ?? '';
         this.compressButtonText = this.el.compressLabel.textContent.trim();
         this.comparison = initComparison(root);
         this.bindEvents();
@@ -115,8 +165,8 @@ class Compressor {
         const { dropzone, fileInput, form, qualityInput, customTargetInput, result } = this.el;
 
         fileInput.addEventListener('change', () => {
-            if (fileInput.files?.[0]) {
-                this.handleFile(fileInput.files[0], 'picker');
+            if (fileInput.files?.length) {
+                this.handleFiles([...fileInput.files], 'picker');
             }
         });
 
@@ -144,10 +194,10 @@ class Compressor {
         dropzone.addEventListener('drop', (event) => {
             event.preventDefault();
             delete dropzone.dataset.dragging;
-            const file = event.dataTransfer?.files?.[0];
+            const files = [...(event.dataTransfer?.files ?? [])];
 
-            if (file) {
-                this.handleFile(file, 'drop');
+            if (files.length) {
+                this.handleFiles(files, 'drop');
             }
         });
 
@@ -175,6 +225,7 @@ class Compressor {
         form.addEventListener('change', () => this.syncControls());
         qualityInput.addEventListener('input', () => this.syncControls());
         customTargetInput.addEventListener('input', () => this.setCustomTargetError(null));
+        this.bindFrameEvents();
 
         form.addEventListener('submit', (event) => {
             event.preventDefault();
@@ -183,13 +234,484 @@ class Compressor {
 
         this.root.querySelectorAll('[data-reset]').forEach((button) => button.addEventListener('click', () => this.reset()));
 
-        this.root.querySelector('[data-adjust]').addEventListener('click', () => {
-            this.showStage('configure');
-            this.el.compressButton.focus();
-        });
+        this.root.querySelectorAll('[data-adjust]').forEach((button) =>
+            button.addEventListener('click', () => {
+                this.showStage('configure');
+                this.el.compressButton.focus();
+            }),
+        );
+
+        this.el.batch?.zip.addEventListener('click', () => this.downloadZip());
 
         result.download.addEventListener('click', () => {
             track('image_downloaded', { format: this.state.result?.blob.type, processed_on: this.state.result?.processedOn });
+        });
+    }
+
+    bindFrameEvents() {
+        const frame = this.el.frame;
+
+        if (!frame) {
+            return;
+        }
+
+        frame.presets.forEach((radio) => radio.addEventListener('change', () => this.applyFramePreset(Number(radio.value))));
+
+        frame.width.addEventListener('input', () => {
+            this.clearFramePreset();
+            this.keepProportions('width');
+        });
+
+        frame.height.addEventListener('input', () => {
+            this.clearFramePreset();
+            this.keepProportions('height');
+        });
+
+        frame.lock.addEventListener('change', () => {
+            this.clearFramePreset();
+            this.keepProportions('width');
+        });
+
+        [frame.zoom, frame.x, frame.y].forEach((input) => input.addEventListener('input', () => this.syncFrame()));
+    }
+
+    /** Fills the size fields from the page's default preset, or with the image's own size. */
+    initFrame() {
+        const frame = this.el.frame;
+
+        if (!frame || !this.state.image) {
+            return;
+        }
+
+        const preset = this.settings.frame.default;
+        frame.zoom.value = 100;
+        frame.x.value = 50;
+        frame.y.value = 50;
+
+        if (Number.isInteger(preset) && this.settings.frame.presets?.[preset]) {
+            frame.presets[preset].checked = true;
+            this.applyFramePreset(preset);
+
+            return;
+        }
+
+        frame.width.value = this.state.image.naturalWidth;
+        frame.height.value = this.state.image.naturalHeight;
+        this.syncFrame();
+    }
+
+    applyFramePreset(index) {
+        const preset = this.settings.frame.presets?.[index];
+        const { image } = this.state;
+        const frame = this.el.frame;
+
+        if (!preset || !image) {
+            return;
+        }
+
+        if (preset.percent) {
+            frame.lock.checked = true;
+            frame.width.value = Math.max(1, Math.round((image.naturalWidth * preset.percent) / 100));
+            this.keepProportions('width');
+
+            return;
+        }
+
+        frame.width.value = preset.width;
+        frame.height.value = preset.height;
+        frame.lock.checked = Math.abs(preset.width / preset.height - image.naturalWidth / image.naturalHeight) < 0.01;
+        this.syncFrame();
+    }
+
+    clearFramePreset() {
+        this.el.frame.presets.forEach((radio) => (radio.checked = false));
+    }
+
+    keepProportions(changed) {
+        const { image } = this.state;
+        const frame = this.el.frame;
+
+        if (image && frame.lock.checked) {
+            const ratio = image.naturalWidth / image.naturalHeight;
+
+            if (changed === 'width' && Number(frame.width.value) > 0) {
+                frame.height.value = Math.max(1, Math.round(Number(frame.width.value) / ratio));
+            } else if (changed === 'height' && Number(frame.height.value) > 0) {
+                frame.width.value = Math.max(1, Math.round(Number(frame.height.value) * ratio));
+            }
+        }
+
+        this.syncFrame();
+    }
+
+    /**
+     * The source rectangle and output size the image is drawn with: null when it keeps its own size, false when the
+     * entered size is invalid. A different shape crops the image from the chosen position; it is never stretched.
+     */
+    readFrame() {
+        const frame = this.el.frame;
+        const { image } = this.state;
+
+        if (!frame || !image) {
+            return null;
+        }
+
+        const width = Number(frame.width.value);
+        const height = Number(frame.height.value);
+        const max = this.settings.frame.maxDimension;
+
+        if (![width, height].every((value) => Number.isInteger(value) && value >= 16 && value <= max)) {
+            return false;
+        }
+
+        const sourceWidth = image.naturalWidth;
+        const sourceHeight = image.naturalHeight;
+
+        if (frame.lock.checked) {
+            return width === sourceWidth && height === sourceHeight ? null : { sx: 0, sy: 0, sw: sourceWidth, sh: sourceHeight, width, height };
+        }
+
+        const ratio = width / height;
+        const zoom = Number(frame.zoom.value) / 100;
+        let sw = sourceWidth / sourceHeight > ratio ? sourceHeight * ratio : sourceWidth;
+        let sh = sw / ratio;
+        sw /= zoom;
+        sh /= zoom;
+
+        return {
+            sx: ((sourceWidth - sw) * Number(frame.x.value)) / 100,
+            sy: ((sourceHeight - sh) * Number(frame.y.value)) / 100,
+            sw,
+            sh,
+            width,
+            height,
+        };
+    }
+
+    /** Shows the crop controls and a live preview when the new size crops the image. */
+    syncFrame() {
+        const frame = this.el.frame;
+
+        if (!frame) {
+            return;
+        }
+
+        this.setFrameError(null);
+        const cropping = !frame.lock.checked;
+        frame.position.hidden = !cropping;
+
+        const settings = this.state.image ? this.readFrame() : null;
+        const showPreview = cropping && settings;
+        frame.preview.hidden = !showPreview;
+        this.el.preview.image.hidden = Boolean(showPreview);
+
+        if (!showPreview) {
+            return;
+        }
+
+        cancelAnimationFrame(this.framePreviewRequest);
+        this.framePreviewRequest = requestAnimationFrame(() => {
+            const scale = Math.min(1, 640 / Math.max(settings.width, settings.height));
+            const preview = renderFrame(this.state.image, { ...settings, width: Math.max(1, Math.round(settings.width * scale)), height: Math.max(1, Math.round(settings.height * scale)) });
+            frame.preview.width = preview.width;
+            frame.preview.height = preview.height;
+            frame.preview.getContext('2d').drawImage(preview, 0, 0);
+            preview.width = 0;
+            preview.height = 0;
+        });
+    }
+
+    setFrameError(message) {
+        const frame = this.el.frame;
+
+        if (!frame) {
+            return;
+        }
+
+        frame.error.hidden = !message;
+        frame.error.textContent = message ?? '';
+        [frame.width, frame.height].forEach((input) => input.setAttribute('aria-invalid', message ? 'true' : 'false'));
+    }
+
+    /** Routes one file to the single-image flow, and several to a batch (on pages that allow batches). */
+    async handleFiles(files, source) {
+        if (this.busy) {
+            return;
+        }
+
+        if (files.length === 1 || this.settings.maxBatch <= 1 || !this.el.batch) {
+            return this.handleFile(files[0], source);
+        }
+
+        this.clearError();
+        const accepted = this.settings.input ?? [];
+        const items = [];
+        const skipped = [];
+
+        for (const file of files.slice(0, this.settings.maxBatch)) {
+            const mime = file.size > 0 ? await detectMime(file) : null;
+            let reason = null;
+
+            if (file.size > this.settings.maxBytes) {
+                reason = this.t('too_large', { mb: Math.round(this.settings.maxBytes / 1048576) });
+            } else if (!mime) {
+                reason = this.t('unsupported');
+            } else if (accepted.length && !accepted.includes(mime)) {
+                reason = this.t('wrong_format', { formats: this.settings.inputLabel });
+            }
+
+            reason ? skipped.push({ file, reason }) : items.push({ file, mime, status: 'waiting', result: null, resultUrl: null, error: null });
+        }
+
+        const overflow = files.length > this.settings.maxBatch;
+
+        if (items.length === 0) {
+            return this.fail(skipped[0]?.reason ?? this.t('unsupported'), 'batch_none_valid');
+        }
+
+        if (items.length === 1 && !overflow) {
+            return this.handleFile(items[0].file, source);
+        }
+
+        this.releaseUrls();
+        this.releaseBatchUrls();
+        this.state = { file: null, mime: null, image: null, sourceUrl: null, resultUrl: null, result: null, batch: items };
+
+        const { batch } = this.el;
+        batch.single.hidden = true;
+        batch.panel.hidden = false;
+        batch.count.textContent = this.t('batch_count', { count: items.length });
+        batch.list.replaceChildren(...items.map((item) => this.batchRow(item)));
+        batch.skipped.replaceChildren(
+            ...[
+                ...(overflow ? [this.t('batch_too_many', { max: this.settings.maxBatch })] : []),
+                ...skipped.map(({ file, reason }) => this.t('batch_skipped', { name: file.name || this.t('pasted_image'), reason })),
+            ].map((message) => {
+                const li = document.createElement('li');
+                li.className = 'rounded-lg border border-warning-200 bg-warning-50 px-3.5 py-2.5 text-sm text-warning-800';
+                li.textContent = message;
+
+                return li;
+            }),
+        );
+
+        this.syncControls();
+        this.showStage('configure');
+        this.announce(this.t('batch_loaded', { count: items.length }));
+        this.el.compressButton.focus({ preventScroll: true });
+        track('batch_uploaded', { count: items.length, skipped: skipped.length, source });
+    }
+
+    batchRow(item) {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 bg-surface px-3.5 py-2.5 text-sm';
+        const name = document.createElement('span');
+        name.className = 'min-w-0 truncate font-medium text-ink';
+        name.textContent = item.file.name || this.t('pasted_image');
+        name.title = item.file.name || '';
+        const meta = document.createElement('span');
+        meta.className = 'shrink-0 text-muted';
+        meta.textContent = `${FORMAT_LABELS[item.mime]} · ${formatBytes(item.file.size)}`;
+        const status = document.createElement('span');
+        status.className = 'shrink-0 text-xs text-muted';
+        status.textContent = this.t('batch_waiting');
+        item.statusNode = status;
+        const right = document.createElement('span');
+        right.className = 'flex shrink-0 items-center gap-3';
+        right.append(meta, status);
+        li.append(name, right);
+
+        return li;
+    }
+
+    /** Compresses the batch one image at a time, so only one decoded image is held in memory. */
+    async runBatch({ quality, targetKb, outputMime }) {
+        const items = this.state.batch;
+        const job = ++this.job;
+        const targetBytes = targetKb ? targetKb * 1024 : null;
+        this.setBusy(true, this.t('batch_progress', { current: 1, total: items.length }));
+        track('batch_started', { count: items.length, output: outputMime, quality, target_kb: targetKb ?? 0 });
+
+        for (const [index, item] of items.entries()) {
+            if (job !== this.job) {
+                return;
+            }
+
+            this.el.status.textContent = this.t('batch_progress', { current: index + 1, total: items.length });
+            item.statusNode.textContent = this.t('batch_working');
+            const mime = outputMime ?? item.mime;
+            const sourceUrl = URL.createObjectURL(item.file);
+
+            try {
+                const image = await loadImage(sourceUrl);
+
+                if (image.naturalWidth * image.naturalHeight > this.settings.maxPixels) {
+                    throw new CompressionError(this.t('too_many_pixels'));
+                }
+
+                if (usesServer(mime) && image.naturalWidth * image.naturalHeight > this.settings.serverMaxPixels) {
+                    throw new CompressionError(this.t('server_too_many_pixels'));
+                }
+
+                const result = await this.runEngine({ file: item.file, image, mime, quality, targetBytes, frame: null, job });
+
+                if (job !== this.job) {
+                    return;
+                }
+
+                if (item.resultUrl) {
+                    URL.revokeObjectURL(item.resultUrl);
+                }
+
+                item.result = { ...result, targetBytes };
+                item.resultUrl = URL.createObjectURL(result.blob);
+                item.error = null;
+                item.status = 'done';
+                item.statusNode.textContent = `${formatBytes(result.blob.size)}`;
+            } catch (error) {
+                if (job !== this.job || error.name === 'AbortError') {
+                    return;
+                }
+
+                item.result = null;
+                item.error = error instanceof CompressionError && error.message.includes(' ') ? error.message : this.t('batch_failed');
+                item.status = 'failed';
+                item.statusNode.textContent = this.t('batch_failed');
+            } finally {
+                URL.revokeObjectURL(sourceUrl);
+            }
+        }
+
+        this.setBusy(false);
+        this.abortController = null;
+        this.showBatchResult();
+    }
+
+    showBatchResult() {
+        const items = this.state.batch;
+        const done = items.filter((item) => item.result);
+        const { batch } = this.el;
+        const original = done.reduce((sum, item) => sum + item.file.size, 0);
+        const compressed = done.reduce((sum, item) => sum + item.result.blob.size, 0);
+        const saved = original ? ((original - compressed) / original) * 100 : 0;
+        const names = uniqueNames(done.map((item) => outputFilename(item.file.name, item.result.blob.type)));
+        done.forEach((item, index) => (item.downloadName = names[index]));
+
+        batch.headline.textContent = this.t(saved >= 0 ? 'batch_done' : 'batch_done_larger', { count: done.length, percent: formatPercent(saved) });
+        batch.detail.textContent = this.t('batch_detail', { original: formatBytes(original), compressed: formatBytes(compressed) });
+        batch.zip.disabled = done.length === 0;
+
+        batch.results.replaceChildren(
+            ...items.map((item) => {
+                const li = document.createElement('li');
+                li.className = 'flex flex-col gap-2 bg-surface px-3.5 py-3 text-sm sm:flex-row sm:items-center sm:justify-between';
+                const info = document.createElement('div');
+                info.className = 'min-w-0';
+                const name = document.createElement('p');
+                name.className = 'truncate font-medium text-ink';
+                name.textContent = item.file.name || this.t('pasted_image');
+                const detail = document.createElement('p');
+                detail.className = 'text-muted';
+                info.append(name, detail);
+                li.append(info);
+
+                if (!item.result) {
+                    detail.className = 'text-danger-700';
+                    detail.textContent = item.error ?? this.t('batch_failed');
+
+                    return li;
+                }
+
+                const { result } = item;
+                const change = ((item.file.size - result.blob.size) / item.file.size) * 100;
+                const notes = [`${formatBytes(item.file.size)} → ${formatBytes(result.blob.size)}`, change >= 0 ? `−${formatPercent(change)}` : `+${formatPercent(change)}`, formatDimensions(result.width, result.height)];
+
+                if (result.targetBytes && result.targetMet === false) {
+                    notes.push(this.t('batch_target_missed'));
+                }
+
+                if (change < 0) {
+                    notes.push(this.t('batch_larger'));
+                }
+
+                detail.textContent = notes.join(' · ');
+                const link = document.createElement('a');
+                link.className = 'btn btn-secondary shrink-0';
+                link.href = item.resultUrl;
+                link.download = item.downloadName;
+                link.textContent = this.t('batch_download');
+                link.addEventListener('click', () => track('image_downloaded', { format: result.blob.type, processed_on: result.processedOn, batch: true }));
+                li.append(link);
+
+                return li;
+            }),
+        );
+
+        this.showStage('batch-result');
+        batch.headline.focus({ preventScroll: true });
+        this.root.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+        this.announce(`${batch.headline.textContent}. ${batch.detail.textContent}`);
+        track('batch_completed', { count: done.length, failed: items.length - done.length, saved_percent: Math.round(saved * 10) / 10 });
+    }
+
+    async downloadZip() {
+        const done = (this.state.batch ?? []).filter((item) => item.result);
+        const { zip, zipLabel } = this.el.batch;
+
+        if (!done.length || zip.disabled) {
+            return;
+        }
+
+        const label = zipLabel.textContent;
+        zip.disabled = true;
+        zipLabel.textContent = this.t('batch_zip_preparing');
+
+        try {
+            const archive = await createZip(done.map((item) => ({ name: item.downloadName, blob: item.result.blob })));
+            const url = URL.createObjectURL(archive);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = this.t('batch_zip_name');
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60_000);
+            track('batch_zip_downloaded', { count: done.length });
+        } catch {
+            this.fail(this.t('failed'), 'zip_failed');
+        } finally {
+            zip.disabled = false;
+            zipLabel.textContent = label;
+        }
+    }
+
+    releaseBatchUrls() {
+        (this.state.batch ?? []).forEach((item) => item.resultUrl && URL.revokeObjectURL(item.resultUrl));
+    }
+
+    /** Compresses one decoded image in the browser, or on the server when the browser cannot encode the format. */
+    async runEngine({ file, image, mime, quality, targetBytes, frame, job }) {
+        if (usesServer(mime)) {
+            this.abortController = new AbortController();
+            const upload = frame ? await frameToFile(image, frame, file.name || 'image') : file;
+
+            if (upload.size > this.settings.maxBytes) {
+                throw new CompressionError(this.t('server_too_many_pixels'));
+            }
+
+            return compressOnServer(upload, { endpoint: this.settings.endpoint, mime, quality, targetBytes, signal: this.abortController.signal });
+        }
+
+        return compressInBrowser(image, {
+            mime,
+            quality,
+            targetBytes,
+            frame,
+            onProgress: (message) => {
+                if (job === this.job && !this.state.batch) {
+                    this.el.status.textContent = `${message}…`;
+                }
+            },
         });
     }
 
@@ -240,7 +762,13 @@ class Compressor {
         }
 
         this.releaseUrls();
+        this.releaseBatchUrls();
         this.state = { file, mime, image, sourceUrl, resultUrl: null, result: null };
+
+        if (this.el.batch) {
+            this.el.batch.single.hidden = false;
+            this.el.batch.panel.hidden = true;
+        }
 
         const { preview } = this.el;
         preview.image.src = sourceUrl;
@@ -251,6 +779,7 @@ class Compressor {
         preview.format.textContent = FORMAT_LABELS[mime];
 
         this.syncControls();
+        this.initFrame();
         this.showStage('configure');
         this.announce(this.t('loaded', { name: preview.name.textContent, dimensions: preview.dimensions.textContent, size: preview.size.textContent }));
         this.el.compressButton.focus({ preventScroll: true });
@@ -302,12 +831,14 @@ class Compressor {
               ? this.t('quality_png')
               : this.t('quality_default');
 
-        el.originalFormatLabel.textContent = this.state.mime ? this.t('same_format', { format: FORMAT_LABELS[this.state.mime] }) : this.originalFormatText;
+        if (el.originalFormatLabel) {
+            el.originalFormatLabel.textContent = this.state.mime ? this.t('same_format', { format: FORMAT_LABELS[this.state.mime] }) : this.originalFormatText;
+        }
 
         const help = [];
 
         if (isPng) {
-            help.push(this.t('png_help'));
+            help.push(quality === 100 ? this.t('png_lossless') : this.t('png_help'));
 
             if (usesServer(outputMime)) {
                 help.push(this.t('png_server'));
@@ -325,6 +856,14 @@ class Compressor {
         }
 
         el.outputHelp.textContent = help.join(' ');
+
+        if (!this.busy) {
+            el.compressLabel.textContent = this.compressLabel();
+        }
+    }
+
+    compressLabel() {
+        return this.state.batch ? this.t('batch_compress', { count: this.state.batch.length }) : this.compressButtonText;
     }
 
     setCustomTargetError(message) {
@@ -335,7 +874,7 @@ class Compressor {
     }
 
     async compress() {
-        if (this.busy || !this.state.file) {
+        if (this.busy || (!this.state.file && !this.state.batch)) {
             return;
         }
 
@@ -349,10 +888,30 @@ class Compressor {
             return;
         }
 
+        if (this.state.batch) {
+            return this.runBatch({ quality, targetKb, outputMime });
+        }
+
         const { file, image } = this.state;
+        const frame = this.readFrame();
         const onServer = usesServer(outputMime);
 
-        if (onServer && image.naturalWidth * image.naturalHeight > this.settings.serverMaxPixels) {
+        if (frame === false) {
+            this.setFrameError(this.t('frame_invalid', { max: this.settings.frame.maxDimension }));
+            this.el.frame.width.focus();
+
+            return;
+        }
+
+        const pixels = frame ? frame.width * frame.height : image.naturalWidth * image.naturalHeight;
+
+        if (frame && pixels > this.settings.maxPixels) {
+            this.setFrameError(this.t('frame_too_many_pixels'));
+
+            return;
+        }
+
+        if (onServer && pixels > this.settings.serverMaxPixels) {
             return this.fail(this.t('server_too_many_pixels'), 'too_many_pixels');
         }
 
@@ -362,35 +921,13 @@ class Compressor {
         track('compression_started', { output: FORMAT_LABELS[outputMime], quality, target_kb: targetKb ?? 0, processed_on: onServer ? 'server' : 'browser' });
 
         try {
-            let result;
-
-            if (onServer) {
-                this.abortController = new AbortController();
-                result = await compressOnServer(file, {
-                    endpoint: this.settings.endpoint,
-                    mime: outputMime,
-                    quality,
-                    targetBytes,
-                    signal: this.abortController.signal,
-                });
-            } else {
-                result = await compressInBrowser(image, {
-                    mime: outputMime,
-                    quality,
-                    targetBytes,
-                    onProgress: (message) => {
-                        if (job === this.job) {
-                            this.el.status.textContent = `${message}…`;
-                        }
-                    },
-                });
-            }
+            const result = await this.runEngine({ file, image, mime: outputMime, quality, targetBytes, frame, job });
 
             if (job !== this.job) {
                 return;
             }
 
-            this.showResult({ ...result, targetBytes });
+            this.showResult({ ...result, targetBytes, frame });
         } catch (error) {
             if (job !== this.job || error.name === 'AbortError') {
                 return;
@@ -481,8 +1018,13 @@ class Compressor {
             notices.push(['warning', this.t('target_missed', { target: formatBytes(result.targetBytes) })]);
         }
 
+        if (result.frame) {
+            notices.push(['info', this.t('framed', { size: formatDimensions(result.frame.width, result.frame.height) })]);
+        }
+
         if (result.resized) {
-            notices.push(['info', this.t('resized', { from: formatDimensions(sourceWidth, sourceHeight), to: formatDimensions(result.width, result.height) })]);
+            const from = result.frame ? formatDimensions(result.frame.width, result.frame.height) : formatDimensions(sourceWidth, sourceHeight);
+            notices.push(['info', this.t('resized', { from, to: formatDimensions(result.width, result.height) })]);
         }
 
         if (!smaller) {
@@ -516,7 +1058,16 @@ class Compressor {
         this.abortController = null;
         this.setBusy(false);
         this.releaseUrls();
+        this.releaseBatchUrls();
         this.state = { file: null, mime: null, image: null, sourceUrl: null, resultUrl: null, result: null };
+
+        if (this.el.batch) {
+            this.el.batch.single.hidden = false;
+            this.el.batch.panel.hidden = true;
+            this.el.batch.list.replaceChildren();
+            this.el.batch.skipped.replaceChildren();
+            this.el.batch.results.replaceChildren();
+        }
 
         const { preview, result, fileInput, form } = this.el;
         [preview.image, result.compareBefore, result.compareAfter, result.sideBefore, result.sideAfter].forEach((img) => img.removeAttribute('src'));
@@ -527,6 +1078,7 @@ class Compressor {
         fileInput.value = '';
         form.reset();
         this.setCustomTargetError(null);
+        this.syncFrame();
         this.clearError();
         this.syncControls();
         this.comparison.reset();
@@ -550,7 +1102,7 @@ class Compressor {
         const { compressButton, compressLabel, spinner, status, form } = this.el;
         compressButton.disabled = busy;
         compressButton.setAttribute('aria-busy', String(busy));
-        compressLabel.textContent = busy ? this.t('compressing') : this.compressButtonText;
+        compressLabel.textContent = busy ? this.t('compressing') : this.compressLabel();
         spinner.classList.toggle('hidden', !busy);
         status.textContent = message;
         form.querySelectorAll('input').forEach((input) => {

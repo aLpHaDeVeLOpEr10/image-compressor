@@ -41,7 +41,10 @@ export function usesServer(outputMime) {
     return (outputMime === 'image/png' && !supportsBrowserPng()) || (outputMime === 'image/webp' && !supportsWebpEncoding());
 }
 
-function drawToCanvas(image, width, height, mime) {
+/**
+ * Draws the image, or the frame's source rectangle of it (a resize and/or crop), onto a new canvas of the given size.
+ */
+function drawToCanvas(image, width, height, mime, frame = null) {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -59,9 +62,34 @@ function drawToCanvas(image, width, height, mime) {
 
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    context.drawImage(image, 0, 0, width, height);
+    if (frame) {
+        context.drawImage(image, frame.sx, frame.sy, frame.sw, frame.sh, 0, 0, width, height);
+    } else {
+        context.drawImage(image, 0, 0, width, height);
+    }
 
     return canvas;
+}
+
+/**
+ * The framed (resized and/or cropped) image as a canvas, for previews and for sending to the server fallback.
+ */
+export function renderFrame(image, frame, mime = 'image/png') {
+    return drawToCanvas(image, frame.width, frame.height, mime, frame);
+}
+
+/**
+ * A lossless PNG of the framed image, sent to the server when the browser cannot encode the chosen format itself.
+ */
+export function frameToFile(image, frame, name) {
+    const canvas = renderFrame(image, frame);
+
+    return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            releaseCanvas(canvas);
+            blob ? resolve(new File([blob], name.replace(/\.[^.]+$/, '') + '.png', { type: 'image/png' })) : reject(new CompressionError('encode'));
+        }, 'image/png');
+    });
 }
 
 let pngWorker = null;
@@ -203,10 +231,10 @@ function releaseCanvas(canvas) {
     canvas.height = 0;
 }
 
-export async function compressInBrowser(image, { mime, quality, targetBytes, onProgress }) {
-    const sourceWidth = image.naturalWidth;
-    const sourceHeight = image.naturalHeight;
-    let canvas = drawToCanvas(image, sourceWidth, sourceHeight, mime);
+export async function compressInBrowser(image, { mime, quality, targetBytes, onProgress, frame = null }) {
+    const sourceWidth = frame?.width ?? image.naturalWidth;
+    const sourceHeight = frame?.height ?? image.naturalHeight;
+    let canvas = drawToCanvas(image, sourceWidth, sourceHeight, mime, frame);
 
     try {
         if (!targetBytes) {
@@ -238,7 +266,7 @@ export async function compressInBrowser(image, { mime, quality, targetBytes, onP
 
             onProgress?.(message('reducing', { width, height }));
             releaseCanvas(canvas);
-            canvas = drawToCanvas(image, width, height, mime);
+            canvas = drawToCanvas(image, width, height, mime, frame);
         }
 
         return {

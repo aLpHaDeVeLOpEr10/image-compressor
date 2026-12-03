@@ -1,4 +1,4 @@
-<x-layouts.prose :seo="$seo" :title="$title" description="The terms that apply when you use {{ config('site.brand') }} and its free image compression tools." updated="2026-09-16">
+<x-layouts.prose :seo="$seo" :title="$title" description="The terms that apply when you use {{ config('site.brand') }} and its free image compression tools." updated="2026-12-03">
     <p>These Terms and Conditions ("Terms") govern your use of {{ config('site.brand') }}, available at <a href="{{ route('home') }}">{{ route('home') }}</a> and operated by {{ \App\Support\SiteIdentity::operatorName() }} ("we", "us", "our"). Please read them carefully.</p>
 
     <h2 id="contents">Contents</h2>
@@ -21,7 +21,7 @@
     <p>By accessing or using the website, you agree to these Terms and to our <a href="{{ route('pages.privacy-policy') }}">Privacy Policy</a>, <a href="{{ route('pages.cookie-policy') }}">Cookie Policy</a> and <a href="{{ route('pages.disclaimer') }}">Disclaimer</a>. If you do not agree, please do not use the website.</p>
 
     <h2 id="service">Description of the service</h2>
-    <p>{{ config('site.brand') }} provides free online tools for reducing the file size of images, along with information about image compression and formats. The <a href="{{ route('home') }}">image compressor</a> accepts JPG/JPEG, PNG and WebP images up to {{ config('compressor.max_upload_mb') }} MB, one image at a time.</p>
+    <p>{{ config('site.brand') }} provides free online tools for reducing the file size of images, along with information about image compression and formats. The <a href="{{ route('home') }}">image compressor</a> accepts JPG/JPEG, PNG and WebP images up to {{ config('compressor.max_upload_mb') }} MB each, one at a time or in batches of up to {{ config('compressor.max_batch') }}, and AVIF images on the AVIF to JPG page.</p>
     <p>Depending on the output format, compression runs either in your browser or on our server. Images processed on our server are handled in memory and are not kept after the request. The <a href="{{ route('pages.privacy-policy') }}">Privacy Policy</a> explains this in more detail.</p>
     <p>No account or registration is required and the service is provided free of charge.</p>
 

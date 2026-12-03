@@ -56,6 +56,9 @@ HTML],
 
 <h3>Rejected at 1,000 KB?</h3>
 <p>This tool counts 1 MB as 1,024 KB (1,048,576 bytes). A site that counts 1 MB as 1,000,000 bytes may reject a file just under our limit. Enter a custom target of 950 KB to be safe.</p>
+
+<h3>Other sizes</h3>
+<p>Need a different limit? Try <a href="{url:tools.compress-image-to-500kb}">compress to 500 KB</a>, or use the <a href="{url:home}">image compressor</a> to set any size from 5 KB to 20 MB.</p>
 HTML],
 
     // Benefits grid. Icons are names from resources/views/components/ui/icon.blade.php.

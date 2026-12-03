@@ -1,4 +1,4 @@
-<x-layouts.prose :seo="$seo" :title="$title" description="How {{ config('site.brand') }} handles your images, contact messages and other information when you use this website." updated="2026-09-16">
+<x-layouts.prose :seo="$seo" :title="$title" description="How {{ config('site.brand') }} handles your images, contact messages and other information when you use this website." updated="2026-12-03">
     <p>This Privacy Policy explains what information {{ \App\Support\SiteIdentity::operatorName() }} ("we", "us", "our") collects when you use {{ config('site.brand') }} at <a href="{{ route('home') }}">{{ route('home') }}</a>, how we use it and the choices you have. We have designed the service to collect as little information as possible: there are no user accounts, no registration and no payments.</p>
 
     <h2 id="contents">Contents</h2>
@@ -30,7 +30,7 @@
     <p>We do not ask you to create an account and we do not collect payment information.</p>
 
     <h2 id="uploaded-images">Uploaded images</h2>
-    <p>The <a href="{{ route('home') }}">image compressor</a> accepts JPG/JPEG, PNG and WebP files up to {{ config('compressor.max_upload_mb') }} MB, one image at a time. Where your image is processed depends on the output format you choose:</p>
+    <p>The <a href="{{ route('home') }}">image compressor</a> accepts JPG/JPEG, PNG and WebP files up to {{ config('compressor.max_upload_mb') }} MB each, one image or a batch of up to {{ config('compressor.max_batch') }} at a time, and AVIF files on the AVIF to JPG page. Each image in a batch is handled exactly like a single image, and AVIF files are always processed in your browser. Where your image is processed depends on the output format you choose:</p>
     <ul>
         <li><strong>In modern browsers:</strong> compression to JPG, WebP and PNG runs entirely in your browser. Your image is not uploaded to our server.</li>
         <li><strong>Server fallback</strong> (only for WebP or PNG output in browsers that cannot encode those formats themselves): your image is sent over an encrypted HTTPS connection to our server, compressed there, and the result is returned to you immediately.</li>

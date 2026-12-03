@@ -13,7 +13,7 @@ final class ToolContent
     /**
      * Replace {placeholders} with live values, so links and limits stay correct when routes or config change.
      * Supported: {brand}, {year}, {operator}, {max_upload_mb}, {max_megapixels}, {server_max_megapixels},
-     * {max_custom_target_kb}, {default_quality} and {url:route.name}. Unknown placeholders are left untouched.
+     * {max_custom_target_kb}, {max_batch}, {default_quality} and {url:route.name}. Unknown placeholders are left untouched.
      */
     public static function resolve(string $value): string
     {
@@ -34,6 +34,7 @@ final class ToolContent
                 'max_megapixels' => number_format(config('compressor.max_pixels') / 1_000_000),
                 'server_max_megapixels' => number_format(config('compressor.server_max_pixels') / 1_000_000),
                 'max_custom_target_kb' => (string) config('compressor.max_custom_target_kb'),
+                'max_batch' => (string) config('compressor.max_batch'),
                 'default_quality' => (string) config('compressor.default_quality'),
                 default => $match[0],
             };

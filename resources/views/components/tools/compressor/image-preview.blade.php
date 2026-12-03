@@ -3,6 +3,7 @@
 <div class="min-w-0">
     <div class="checkerboard flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl border border-line">
         <img data-preview-image alt="{{ $text['widget_preview_alt'] ?? '' }}" class="max-h-full max-w-full object-contain">
+        <canvas data-frame-preview hidden class="max-h-full max-w-full" aria-label="{{ $text['widget_frame_preview_label'] ?? '' }}" role="img"></canvas>
     </div>
 
     <dl class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">

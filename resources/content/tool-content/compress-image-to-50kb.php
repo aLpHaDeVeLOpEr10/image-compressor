@@ -58,6 +58,11 @@ HTML],
 
 <h3>If the portal says the file is too big</h3>
 <p>This tool counts 1 KB as 1,024 bytes, so its 50 KB is 51,200 bytes. If a portal counts 1,000 bytes and rejects a file that is very close to the limit, choose <strong>Custom size</strong> and enter 48.</p>
+
+<p>Preparing a whole application? The <a href="{url:tools.compress-photo-for-online-form}">photo size reducer for online forms</a> shows which pixel sizes fit each KB limit, and the <a href="{url:tools.compress-signature}">signature compressor</a> handles the signature.</p>
+
+<h3>Other sizes</h3>
+<p>Need a different limit? Try <a href="{url:tools.compress-image-to-20kb}">compress to 20 KB</a> or <a href="{url:tools.compress-image-to-100kb}">compress to 100 KB</a>, or use the <a href="{url:home}">image compressor</a> to set any size from 5 KB to 20 MB.</p>
 HTML],
 
     // Benefits grid. Icons are names from resources/views/components/ui/icon.blade.php.

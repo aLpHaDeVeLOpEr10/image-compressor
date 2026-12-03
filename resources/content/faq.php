@@ -105,7 +105,7 @@ return [
             ],
             [
                 'question' => 'Can I compress several images at once?',
-                'answer' => '<p>Not at the moment. The tool compresses one image at a time. Select <strong>Compress Another Image</strong> to start the next one without reloading the page.</p>',
+                'answer' => '<p>Yes. On the image compressor and the format, size and converter pages, select or drop up to '.config('compressor.max_batch').' images. They are compressed one after another with the same settings, and you can download them one by one or together as a ZIP file. The resize and passport photo pages handle one image at a time, because each photo needs its own framing.</p>',
             ],
             [
                 'question' => 'Does the compressor work on mobile phones?',

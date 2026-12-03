@@ -2,6 +2,7 @@ export const FORMAT_LABELS = {
     'image/jpeg': 'JPEG',
     'image/png': 'PNG',
     'image/webp': 'WebP',
+    'image/avif': 'AVIF',
 };
 
 const EXTENSIONS = {
@@ -36,7 +37,7 @@ export function formatPercent(value) {
  * Identifies the real image type from the file's magic bytes instead of trusting its name or reported MIME type.
  */
 export async function detectMime(file) {
-    const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    const bytes = new Uint8Array(await file.slice(0, 32).arrayBuffer());
     const ascii = (start, end) => String.fromCharCode(...bytes.slice(start, end));
 
     if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
@@ -49,6 +50,11 @@ export async function detectMime(file) {
 
     if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') {
         return 'image/webp';
+    }
+
+    // AVIF is an ISO-BMFF file: an "ftyp" box whose major or compatible brands include avif (still) or avis (sequence).
+    if (ascii(4, 8) === 'ftyp' && /avi[fs]/.test(ascii(8, Math.min(bytes.length, 32)))) {
+        return 'image/avif';
     }
 
     return null;

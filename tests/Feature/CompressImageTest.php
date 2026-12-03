@@ -142,6 +142,17 @@ class CompressImageTest extends TestCase
         $this->assertSame($before, $count());
     }
 
+    public function test_avif_uploads_are_not_processed_on_the_server(): void
+    {
+        $image = imagecreatetruecolor(64, 64);
+        $path = tempnam(sys_get_temp_dir(), 'avif');
+        imageavif($image, $path);
+
+        $this->compress(['image' => new UploadedFile($path, 'photo.avif', 'image/avif', null, true), 'output' => 'image/jpeg', 'quality' => 80])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('image');
+    }
+
     public function test_requests_from_other_websites_are_rejected(): void
     {
         $data = ['image' => $this->image('a.jpg', 'jpeg'), 'output' => 'image/jpeg', 'quality' => 80];

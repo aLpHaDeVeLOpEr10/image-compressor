@@ -66,6 +66,11 @@ HTML],
 
 <h3>"File too large" even though it says under 20 KB?</h3>
 <p>This tool counts 1 KB as 1,024 bytes. Some sites count 1,000 bytes, so their 20 KB limit is 20,000 bytes rather than 20,480. If a file very close to the limit is rejected, open <strong>Custom size</strong> and enter 19.</p>
+
+<p>Need 10 KB, or a step-by-step guide for signatures? See the <a href="{url:tools.compress-signature}">signature compressor</a>.</p>
+
+<h3>Other sizes</h3>
+<p>Need a different limit? Try <a href="{url:tools.compress-image-to-50kb}">compress to 50 KB</a>, or use the <a href="{url:home}">image compressor</a> to set any size from 5 KB to 20 MB.</p>
 HTML],
 
     // Benefits grid. Icons are names from resources/views/components/ui/icon.blade.php.

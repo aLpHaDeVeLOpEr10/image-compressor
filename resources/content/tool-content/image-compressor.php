@@ -79,38 +79,22 @@ HTML],
 
     'jpg_heading' => 'Compress JPG and JPEG images',
     'jpg_body' => ['type' => 'html', 'value' => <<<'HTML'
-<p>JPG (also written JPEG) is the standard format for photos. It uses lossy compression: the quality setting controls how much fine detail is rounded away. Photos from phones and cameras are saved at high quality, so there is usually a lot of room to shrink them. Upload a JPG and keep <strong>Same (JPEG)</strong> as the output.</p>
-<ul>
-    <li><strong>75–85%</strong> suits websites, sharing and most everyday use.</li>
-    <li><strong>55–70%</strong> suits thumbnails and strict size limits.</li>
-    <li><strong>Always compress from the original.</strong> Each lossy re-save compounds earlier losses.</li>
-    <li><strong>JPG has no transparency.</strong> Converting a transparent image to JPG fills transparent areas with white.</li>
-</ul>
-<p>JPG output is always encoded by your browser, so the photo is not uploaded. For a full quality guide with measured examples, open the <a href="{url:tools.compress-jpeg}">JPEG compressor</a>.</p>
+<p>JPG (also written JPEG) is the standard format for photos. Its lossy compression rounds away fine detail, and the quality setting decides how much: <strong>75–85%</strong> suits websites and sharing, <strong>55–70%</strong> thumbnails and strict size limits. Always compress from the original, and remember JPG has no transparency. JPG output is always encoded in your browser, so the photo is not uploaded.</p>
+<p>For a full quality guide with measured examples, open the <a href="{url:tools.compress-jpeg}">JPEG compressor</a>.</p>
 HTML],
     'jpg_figure_alt' => ['type' => 'textarea', 'value' => 'Four enlarged crops of the same photo saved as JPG at quality 90, 70, 40 and 15, with blocking and colour smearing visible at low quality'],
     'jpg_figure_caption' => ['type' => 'textarea', 'value' => 'Whole-image JPG sizes: quality 90 = 277 KB, 70 = 126 KB, 40 = 74.4 KB, 15 = 38.2 KB. Measured with the PicsCompressor server encoder; enlarged 2× so artifacts are visible.'],
 
     'png_heading' => 'Compress PNG images and keep transparency',
     'png_body' => ['type' => 'html', 'value' => <<<'HTML'
-<p>PNG is lossless, which makes it ideal for screenshots, logos, diagrams and anything with transparency, but large for photos. Upload a PNG and keep <strong>Same (PNG)</strong> as the output:</p>
-<ul>
-    <li><strong>Below 100% quality</strong>, the image is reduced to a palette of up to 256 colours. Lower quality means fewer colours: about 256 at 90% and above, down to 16 at 10%. Full and partial transparency are kept.</li>
-    <li><strong>At 100%</strong>, the PNG is re-saved losslessly with maximum compression.</li>
-    <li><strong>Photos saved as PNG</strong> are usually far smaller as JPG, or as WebP if they need transparency. Use the <a href="{url:tools.png-to-jpg}">PNG to JPG</a> or <a href="{url:tools.png-to-webp}">PNG to WebP</a> converter.</li>
-</ul>
-<p>Palette reduction runs in your browser. Older browsers without the required features fall back to our server, which keeps transparent PNGs lossless. For tips on colours, banding and when to switch format, open the <a href="{url:tools.compress-png}">PNG compressor</a>.</p>
+<p>PNG is lossless, which makes it ideal for screenshots, logos and anything with transparency, but large for photos. Below 100% quality the image is reduced to a palette of up to 256 colours and keeps its transparency; in our test that cut a screenshot from 175 KB to 43.3 KB. At 100% the PNG is re-saved losslessly. Photos saved as PNG are far smaller as <a href="{url:tools.png-to-jpg}">JPG</a>, or as <a href="{url:tools.png-to-webp}">WebP</a> if they need transparency.</p>
+<p>For tips on colours, banding and when to switch format, open the <a href="{url:tools.compress-png}">PNG compressor</a>.</p>
 HTML],
 
     'webp_heading' => 'Compress WebP images',
     'webp_body' => ['type' => 'html', 'value' => <<<'HTML'
-<p>WebP covers what used to need two formats: lossy compression for photos and lossless compression with transparency for graphics. All current major browsers display it, and a lossy WebP is often smaller than a JPG at similar visual quality. Upload a WebP to shrink it further, or choose <strong>WebP</strong> as the output to convert a JPG or PNG.</p>
-<ul>
-    <li>Start around <strong>75–80%</strong> for photos. WebP and JPG quality numbers are not directly comparable, so judge the result, not the number.</li>
-    <li>Transparency is kept. Animated WebP files keep only their first frame.</li>
-    <li>Some older software, upload forms and print services do not accept WebP. Use the <a href="{url:tools.webp-to-jpg}">WebP to JPG converter</a> for those.</li>
-</ul>
-<p>WebP is encoded in your browser where supported (current Chrome, Edge and Firefox); otherwise our server compresses it in memory without storing it. For quality and resizing tips, open the <a href="{url:tools.compress-webp}">WebP compressor</a>.</p>
+<p>WebP covers both lossy compression for photos and lossless compression with transparency for graphics, and a lossy WebP is often smaller than a JPG at similar visual quality. Start around <strong>75–80%</strong> for photos; transparency is kept, and animated WebP keeps only its first frame. Where WebP is not accepted, use the <a href="{url:tools.webp-to-jpg}">WebP to JPG converter</a>.</p>
+<p>For quality and resizing tips, open the <a href="{url:tools.compress-webp}">WebP compressor</a>.</p>
 HTML],
 
     'target_heading' => 'Compress an image to a specific size (20KB to 2MB)',
@@ -131,6 +115,8 @@ HTML],
         <tr><td>2 MB (custom)</td><td>Near-full-resolution photos for listings</td><td>Convert large PNG screenshots to JPG or WebP first.</td></tr>
     </tbody>
 </table>
+
+<p>Not sure which pixel size fits your limit, or how many KB are in a MB? See the <a href="{url:tools.mb-to-kb}">MB to KB converter</a>, which includes measured sizes.</p>
 
 <h3>Leave a small margin</h3>
 <p>This tool counts 1 KB as 1,024 bytes and 1 MB as 1,024 KB. Some websites count 1 KB as 1,000 bytes, so if a file very close to the limit is rejected, enter a slightly lower custom target, such as 95 KB for a 100 KB limit. Results are usually a little under the target, because encoders cannot produce an exact byte count.</p>
@@ -154,7 +140,7 @@ HTML],
         <tr><td>WebP</td><td>Yes, up to {max_upload_mb} MB</td><td>WebP or JPG</td><td>WebP output: in your browser where supported, otherwise our server (in memory, not stored)</td></tr>
     </tbody>
 </table>
-<p>Images can be up to {max_megapixels} megapixels when processed in your browser, or {server_max_megapixels} megapixels when the server fallback is used. One image is compressed at a time; select <strong>Compress Another Image</strong> to start the next.</p>
+<p>Images can be up to {max_megapixels} megapixels when processed in your browser, or {server_max_megapixels} megapixels when the server fallback is used. Select or drop up to {max_batch} images to compress them together with the same settings and download them as one ZIP file.</p>
 <p>Need a different format? The <a href="{url:tools.png-to-jpg}">PNG to JPG</a>, <a href="{url:tools.jpg-to-webp}">JPG to WebP</a>, <a href="{url:tools.png-to-webp}">PNG to WebP</a> and <a href="{url:tools.webp-to-jpg}">WebP to JPG</a> converters have the output already selected.</p>
 HTML],
 
@@ -174,7 +160,7 @@ HTML],
     'faq_7_question' => 'Is my image uploaded to a server?',
     'faq_7_answer' => ['type' => 'html', 'value' => '<p>In modern browsers, no. JPG, WebP and PNG compression runs in your browser. Only if your browser cannot encode WebP or PNG does the tool fall back to our server, where the image is processed in memory and not stored.</p>'],
     'faq_8_question' => 'What is the maximum file size?',
-    'faq_8_answer' => ['type' => 'html', 'value' => '<p>You can compress images up to {max_upload_mb} MB in JPG, JPEG, PNG or WebP format, one image at a time.</p>'],
+    'faq_8_answer' => ['type' => 'html', 'value' => '<p>Each image can be up to {max_upload_mb} MB in JPG, JPEG, PNG or WebP format, and you can compress up to {max_batch} images at once, then download them one by one or together as a ZIP file.</p>'],
     'faq_9_question' => 'Why is my compressed image larger than the original?',
     'faq_9_answer' => ['type' => 'html', 'value' => '<p>This can happen when the original is already heavily compressed, or when you convert to a format that suits the image less well. Try a lower quality, a different output format, or keep your original. The tool always shows the real sizes so you can decide.</p>'],
     'faq_10_question' => 'Does the image compressor work on my phone?',

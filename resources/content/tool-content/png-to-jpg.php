@@ -109,7 +109,7 @@ HTML],
     'faq_4_question' => 'Is converting PNG to JPG lossless?',
     'faq_4_answer' => ['type' => 'html', 'value' => '<p>No. PNG is lossless and JPG is a lossy format, so some detail is discarded. At high quality settings the difference is usually hard to see in photos, but sharp text and flat colours can show artefacts around edges. Keep your original PNG in case you need it later.</p>'],
     'faq_5_question' => 'Can I convert several PNG files at once?',
-    'faq_5_answer' => ['type' => 'html', 'value' => '<p>The converter handles one image at a time. Each file can be up to {max_upload_mb} MB, and the downloaded file is named after the original, for example <code>photo-compressed.jpg</code>.</p>'],
+    'faq_5_answer' => ['type' => 'html', 'value' => '<p>Yes. Select or drop up to {max_batch} PNG files and they are converted one after another with the same settings. Download them one by one or together as a ZIP file. Each file can be up to {max_upload_mb} MB, and each download is named after its original, for example <code>photo-compressed.jpg</code>.</p>'],
     'faq_6_question' => 'Can I convert JPG back to PNG here?',
     'faq_6_answer' => ['type' => 'html', 'value' => '<p>No. The tool outputs JPG or WebP, or keeps a PNG as PNG, but it does not create PNG files from JPG. Converting a JPG to PNG would also not restore detail that JPG compression has already removed.</p>'],
 ];

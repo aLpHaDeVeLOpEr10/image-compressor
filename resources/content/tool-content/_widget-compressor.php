@@ -38,6 +38,47 @@ return [
     'widget_output_original' => 'Same as original',
     'widget_output_jpg' => 'JPG',
     'widget_output_webp' => 'WebP',
+    'widget_output_png' => 'PNG',
+
+    // Batch mode: several images at once, with one ZIP download. Not shown on resize and crop pages.
+    // Short privacy line inside the upload box, so the claim is visible above the fold.
+    'widget_drop_privacy' => 'Private: in modern browsers your images never leave your device.',
+
+    'widget_batch_hint' => 'You can select up to :max images at once.',
+    'widget_batch_heading' => 'Images to compress',
+    'widget_batch_zip_button' => 'Download All (ZIP)',
+    'widget_msg_batch_count' => ':count images',
+    'widget_msg_batch_loaded' => ':count images ready. Choose settings and compress them all.',
+    'widget_msg_batch_skipped' => ':name was skipped: :reason',
+    'widget_msg_batch_too_many' => 'Only the first :max images were added. Compress the rest in another batch.',
+    'widget_msg_batch_compress' => 'Compress :count Images',
+    'widget_msg_batch_waiting' => 'Waiting',
+    'widget_msg_batch_working' => 'Compressing…',
+    'widget_msg_batch_progress' => 'Compressing image :current of :total…',
+    'widget_msg_batch_done' => 'Compressed :count images. You saved :percent',
+    'widget_msg_batch_done_larger' => 'Compressed :count images. The total is :percent larger',
+    'widget_msg_batch_detail' => 'Total: :original → :compressed',
+    'widget_msg_batch_failed' => 'Could not be compressed',
+    'widget_msg_batch_target_missed' => 'Target not reached',
+    'widget_msg_batch_larger' => 'Larger than the original',
+    'widget_msg_batch_download' => 'Download',
+    'widget_msg_batch_zip_name' => 'compressed-images.zip',
+    'widget_msg_batch_zip_preparing' => 'Preparing ZIP…',
+
+    // Resize and crop controls, shown only on tools that enable them (resize and passport photo pages).
+    'widget_frame_legend' => 'Size in pixels',
+    'widget_frame_width' => 'Width (px)',
+    'widget_frame_height' => 'Height (px)',
+    'widget_frame_lock' => 'Keep the original proportions',
+    'widget_frame_position_help' => ['type' => 'textarea', 'value' => 'The new size has a different shape, so the image is cropped, never stretched. Zoom and move the crop to choose what stays in the frame.'],
+    'widget_frame_zoom' => 'Zoom',
+    'widget_frame_x' => 'Left to right',
+    'widget_frame_y' => 'Top to bottom',
+    'widget_frame_preview_label' => 'Preview of the resized and cropped image',
+    'widget_msg_frame_invalid' => 'Enter a width and height between 16 and :max pixels.',
+    'widget_msg_frame_too_many_pixels' => 'That size is too large to process. Choose a smaller width and height.',
+    'widget_msg_framed' => 'Resized to :size.',
+    'widget_msg_png_lossless' => ['type' => 'textarea', 'value' => 'At 100% the PNG is lossless and keeps every colour. Lower quality reduces colours to a palette for a smaller file.'],
     'widget_compress_button' => 'Compress Image',
     'widget_choose_different' => 'Choose a different image',
 
@@ -58,7 +99,7 @@ return [
 
     // Compressor widget: messages shown by JavaScript.
     'widget_msg_unsupported' => 'Please upload a JPG, PNG, or WebP image.',
-    'widget_msg_wrong_format' => 'This tool only accepts :formats images. Please upload a :formats file.',
+    'widget_msg_wrong_format' => 'This tool only accepts :formats images. Please choose an image in that format.',
     'widget_msg_too_large' => 'Your image exceeds the maximum allowed file size of :mb MB.',
     'widget_msg_invalid' => "We couldn't process this image. Please try another file.",
     'widget_msg_too_many_pixels' => 'This image has very large dimensions and cannot be processed. Please resize it and try again.',

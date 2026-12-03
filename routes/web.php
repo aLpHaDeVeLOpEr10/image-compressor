@@ -17,7 +17,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 | cached by browsers and the web server. Only the contact form (and the admin) use a session.
 */
 $sessionMiddleware = [StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class];
-$publicCache = 'cache.headers:public;max_age=300;etag';
+// Browsers and proxies may store pages but must revalidate them (a cheap 304 via the ETag), so a deploy is picked up at
+// once and no cached page ever points at built assets that the deploy has removed.
+$publicCache = 'cache.headers:public;no_cache;etag';
 
 Route::withoutMiddleware($sessionMiddleware)->middleware($publicCache)->group(function () {
     Route::get('/', [ToolController::class, 'show'])

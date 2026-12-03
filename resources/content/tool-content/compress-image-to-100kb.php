@@ -66,6 +66,11 @@ HTML],
 
 <h3>Rejected even though it is under 100 KB?</h3>
 <p>This tool counts 1 KB as 1,024 bytes, so its 100 KB is 102,400 bytes. Some portals count 1 KB as 1,000 bytes. If a file very close to the limit is rejected, choose <strong>Custom size</strong> and enter 95.</p>
+
+<p>For the photo, signature and documents of one application, see the <a href="{url:tools.compress-photo-for-online-form}">photo size reducer for online forms</a>.</p>
+
+<h3>Other sizes</h3>
+<p>Need a different limit? Try <a href="{url:tools.compress-image-to-50kb}">compress to 50 KB</a> or <a href="{url:tools.compress-image-to-200kb}">compress to 200 KB</a>, or use the <a href="{url:home}">image compressor</a> to set any size from 5 KB to 20 MB.</p>
 HTML],
 
     // Benefits grid. Icons are names from resources/views/components/ui/icon.blade.php.

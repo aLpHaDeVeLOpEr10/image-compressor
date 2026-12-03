@@ -97,7 +97,7 @@ HTML],
     'benefit_3_text' => ['type' => 'textarea', 'value' => 'JPG conversion runs in your browser, so the image is not uploaded.'],
     'benefit_4_icon' => 'user-x',
     'benefit_4_title' => 'No account',
-    'benefit_4_text' => ['type' => 'textarea', 'value' => 'Convert one image at a time, up to {max_upload_mb} MB, without signing up.'],
+    'benefit_4_text' => ['type' => 'textarea', 'value' => 'Convert up to {max_batch} images at once, each up to {max_upload_mb} MB, without signing up.'],
 
     // FAQs.
     'faq_1_question' => 'Why won\'t my WebP image open or upload?',
