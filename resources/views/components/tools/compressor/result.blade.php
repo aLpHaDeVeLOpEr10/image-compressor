@@ -1,4 +1,4 @@
-@props(['text' => []])
+@props(['text' => [], 'nextTools' => collect()])
 
 @php
     $tab = 'rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-ink aria-selected:bg-surface aria-selected:text-ink aria-selected:shadow-card';
@@ -12,6 +12,7 @@
             </span>
             <div>
                 <p class="text-lg font-bold text-ink focus:outline-none sm:text-xl" data-savings-headline tabindex="-1"></p>
+                <p class="text-base font-semibold text-body" data-savings-sizes></p>
                 <p class="text-sm text-muted" data-savings-detail></p>
             </div>
         </div>
@@ -23,6 +24,21 @@
     </div>
 
     <ul class="space-y-2" data-notices></ul>
+
+    @if ($nextTools->isNotEmpty() && ($text['widget_next_heading'] ?? '') !== '')
+        <div class="rounded-xl border border-line p-4">
+            <p class="text-sm font-semibold text-ink">{{ $text['widget_next_heading'] }}</p>
+            <ul class="mt-2 flex flex-wrap gap-2">
+                @foreach ($nextTools as $nextTool)
+                    <li><a href="{{ $nextTool->url() }}" class="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 text-sm font-medium text-body hover:border-brand-400 hover:text-brand-700"><x-ui.icon :name="$nextTool->icon" class="size-4" />{{ $nextTool->name }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <button type="button" class="btn btn-secondary self-start" data-install hidden>
+        <x-ui.icon name="download" class="size-4" /> {{ $text['widget_install_button'] ?? '' }}
+    </button>
 
     <div>
         <div class="flex flex-wrap items-center justify-between gap-3">

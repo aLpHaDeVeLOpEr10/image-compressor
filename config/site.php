@@ -86,6 +86,7 @@ return [
         'logo' => 'images/brand/logo.svg',
         'logo_mark' => 'images/brand/logo-mark.svg',
         'logo_png' => 'images/brand/logo-512.png',
+        'icon_192' => 'images/brand/logo-192.png',
         'favicon_svg' => 'favicon.svg',
         'favicon_ico' => 'favicon.ico',
         'apple_touch_icon' => 'apple-touch-icon.png',

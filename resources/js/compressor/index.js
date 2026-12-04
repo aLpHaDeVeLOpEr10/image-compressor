@@ -140,6 +140,7 @@ class Compressor {
             status: root.querySelector('[data-status]'),
             result: {
                 icon: root.querySelector('[data-savings-icon]'),
+                sizes: root.querySelector('[data-savings-sizes]'),
                 headline: root.querySelector('[data-savings-headline]'),
                 detail: root.querySelector('[data-savings-detail]'),
                 notices: root.querySelector('[data-notices]'),
@@ -243,8 +244,21 @@ class Compressor {
 
         this.el.batch?.zip.addEventListener('click', () => this.downloadZip());
 
+        this.root.querySelectorAll('[data-quick-target]').forEach((button) =>
+            button.addEventListener('click', (event) => {
+                // The chips sit inside the drop zone, whose own click handler would open the file picker a second time.
+                event.stopPropagation();
+                this.setTarget(Number(button.dataset.quickTarget));
+                track('quick_target_chosen', { target_kb: Number(button.dataset.quickTarget) });
+                this.el.fileInput.click();
+            }),
+        );
+
+        this.bindInstallOffer();
+
         result.download.addEventListener('click', () => {
             track('image_downloaded', { format: this.state.result?.blob.type, processed_on: this.state.result?.processedOn });
+            this.offerInstall();
         });
     }
 
@@ -431,6 +445,78 @@ class Compressor {
         frame.error.hidden = !message;
         frame.error.textContent = message ?? '';
         [frame.width, frame.height].forEach((input) => input.setAttribute('aria-invalid', message ? 'true' : 'false'));
+    }
+
+    /** Selects a target size: its preset when there is one, otherwise Custom size with the value filled in. */
+    setTarget(kb) {
+        const preset = this.el.form.querySelector(`input[name="target"][value="${kb}"]`);
+
+        if (preset) {
+            preset.checked = true;
+        } else {
+            this.el.form.querySelector('[data-target-custom-radio]').checked = true;
+            this.el.customTargetInput.value = kb;
+        }
+
+        this.syncControls();
+    }
+
+    /**
+     * Browsers that can install the site as an app fire beforeinstallprompt. The offer is shown once, after a
+     * successful download, and never again once it has been answered.
+     */
+    bindInstallOffer() {
+        this.installButtons = [...this.root.querySelectorAll('[data-install]')];
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            this.installPrompt = event;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            this.installPrompt = null;
+            this.installButtons.forEach((button) => (button.hidden = true));
+            track('app_installed');
+        });
+
+        this.installButtons.forEach((button) =>
+            button.addEventListener('click', async () => {
+                const prompt = this.installPrompt;
+                this.installPrompt = null;
+                this.installButtons.forEach((other) => (other.hidden = true));
+                this.rememberInstallOffer();
+
+                if (prompt) {
+                    prompt.prompt();
+                    const { outcome } = await prompt.userChoice;
+                    track('app_install_prompt', { outcome });
+                }
+            }),
+        );
+    }
+
+    offerInstall() {
+        if (!this.installPrompt || this.installOfferAnswered()) {
+            return;
+        }
+
+        this.installButtons.forEach((button) => (button.hidden = false));
+    }
+
+    installOfferAnswered() {
+        try {
+            return localStorage.getItem('picscompressor_install_offered') === '1';
+        } catch {
+            return true;
+        }
+    }
+
+    rememberInstallOffer() {
+        try {
+            localStorage.setItem('picscompressor_install_offered', '1');
+        } catch {
+            // Storage may be blocked (private mode); the offer then simply does not persist.
+        }
     }
 
     /** Routes one file to the single-image flow, and several to a batch (on pages that allow batches). */
@@ -640,7 +726,10 @@ class Compressor {
                 link.href = item.resultUrl;
                 link.download = item.downloadName;
                 link.textContent = this.t('batch_download');
-                link.addEventListener('click', () => track('image_downloaded', { format: result.blob.type, processed_on: result.processedOn, batch: true }));
+                link.addEventListener('click', () => {
+                    track('image_downloaded', { format: result.blob.type, processed_on: result.processedOn, batch: true });
+                    this.offerInstall();
+                });
                 li.append(link);
 
                 return li;
@@ -677,6 +766,7 @@ class Compressor {
             link.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60_000);
             track('batch_zip_downloaded', { count: done.length });
+            this.offerInstall();
         } catch {
             this.fail(this.t('failed'), 'zip_failed');
         } finally {
@@ -966,6 +1056,10 @@ class Compressor {
               ? this.t('unchanged')
               : this.t('larger', { percent: formatPercent(saved) });
         el.detail.textContent = this.t('detail', { original: formatBytes(originalSize), compressed: formatBytes(compressedSize), saved: smaller ? formatPercent(saved) : '0%' });
+
+        if (el.sizes) {
+            el.sizes.textContent = `${formatBytes(originalSize)} → ${formatBytes(compressedSize)}`;
+        }
         el.icon.className = smaller
             ? 'flex size-11 shrink-0 items-center justify-center rounded-full bg-success-50 text-success-700 ring-1 ring-success-600/20'
             : 'flex size-11 shrink-0 items-center justify-center rounded-full bg-warning-50 text-warning-800 ring-1 ring-warning-200';

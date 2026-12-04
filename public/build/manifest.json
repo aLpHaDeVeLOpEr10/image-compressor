@@ -12,7 +12,7 @@
     "src": "_inter-400-700-normal-Dx4kXJAl.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D_SFTiRr.css",
+    "file": "assets/app-RYk5E2Eo.css",
     "name": "app",
     "names": [
       "app.css"
@@ -33,7 +33,7 @@
     "isEntry": true
   },
   "resources/js/compressor/index.js": {
-    "file": "assets/index-jrWIe3Uw.js",
+    "file": "assets/index-vX8a5Xwt.js",
     "name": "index",
     "src": "resources/js/compressor/index.js",
     "isEntry": true,

@@ -44,6 +44,11 @@ return [
     // Short privacy line inside the upload box, so the claim is visible above the fold.
     'widget_drop_privacy' => 'Private: in modern browsers your images never leave your device.',
 
+    // One-tap target sizes in the upload box (pages without a preset size), "What next?" links and the app install button.
+    'widget_quick_target_label' => 'Quick size:',
+    'widget_next_heading' => 'What next?',
+    'widget_install_button' => 'Install PicsCompressor as an app',
+
     'widget_batch_hint' => 'You can select up to :max images at once.',
     'widget_batch_heading' => 'Images to compress',
     'widget_batch_zip_button' => 'Download All (ZIP)',

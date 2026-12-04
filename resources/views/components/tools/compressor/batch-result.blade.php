@@ -1,4 +1,4 @@
-@props(['text' => []])
+@props(['text' => [], 'nextTools' => collect()])
 
 {{-- Results of a batch: totals, a ZIP of every compressed image and one row per image. Filled in by resources/js/compressor/index.js. --}}
 <div class="flex flex-col gap-6">
@@ -18,6 +18,21 @@
     </div>
 
     <ul class="divide-y divide-line overflow-hidden rounded-xl border border-line" data-batch-results></ul>
+
+    @if ($nextTools->isNotEmpty() && ($text['widget_next_heading'] ?? '') !== '')
+        <div class="rounded-xl border border-line p-4">
+            <p class="text-sm font-semibold text-ink">{{ $text['widget_next_heading'] }}</p>
+            <ul class="mt-2 flex flex-wrap gap-2">
+                @foreach ($nextTools as $nextTool)
+                    <li><a href="{{ $nextTool->url() }}" class="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3 py-1 text-sm font-medium text-body hover:border-brand-400 hover:text-brand-700"><x-ui.icon :name="$nextTool->icon" class="size-4" />{{ $nextTool->name }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <button type="button" class="btn btn-secondary self-start" data-install hidden>
+        <x-ui.icon name="download" class="size-4" /> {{ $text['widget_install_button'] ?? '' }}
+    </button>
 
     <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
         <button type="button" class="btn btn-secondary" data-adjust>

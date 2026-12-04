@@ -66,12 +66,16 @@ class SeoController extends Controller
             'start_url' => route('home'),
             'icons' => [
                 ['src' => asset(config('site.assets.apple_touch_icon')), 'sizes' => '180x180', 'type' => 'image/png'],
-                ['src' => asset(config('site.assets.logo_png')), 'sizes' => '512x512', 'type' => 'image/png'],
+                ['src' => asset(config('site.assets.icon_192')), 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any'],
+                ['src' => asset(config('site.assets.logo_png')), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any'],
                 ['src' => asset(config('site.assets.favicon_svg')), 'sizes' => 'any', 'type' => 'image/svg+xml'],
             ],
             'theme_color' => config('site.assets.theme_color'),
             'background_color' => '#ffffff',
-            'display' => 'browser',
+            // Standalone makes the site installable as an app; it opens on the compressor.
+            'id' => '/',
+            'scope' => route('home').'/',
+            'display' => 'standalone',
         ], 200, ['Content-Type' => 'application/manifest+json'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 

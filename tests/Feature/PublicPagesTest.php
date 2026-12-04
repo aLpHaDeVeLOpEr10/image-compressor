@@ -279,6 +279,34 @@ class PublicPagesTest extends TestCase
         }
     }
 
+    public function test_manifest_makes_the_site_installable(): void
+    {
+        $manifest = $this->get('/site.webmanifest')->assertOk()->json();
+
+        $this->assertSame('standalone', $manifest['display']);
+        $this->assertContains('192x192', array_column($manifest['icons'], 'sizes'));
+        $this->assertContains('512x512', array_column($manifest['icons'], 'sizes'));
+        $this->assertFileExists(public_path(config('site.assets.icon_192')));
+    }
+
+    public function test_quick_target_chips_appear_only_without_a_preset_size(): void
+    {
+        $this->get('/')->assertOk()->assertSee('data-quick-target="20"', false)->assertSee('data-quick-target="500"', false);
+
+        foreach (['/tools/compress-image-to-100kb', '/tools/resize-image'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('data-quick-target', false);
+        }
+    }
+
+    public function test_result_screen_suggests_next_tools_but_not_the_current_page(): void
+    {
+        $this->get('/tools/resize-image')
+            ->assertOk()
+            ->assertSee('What next?')
+            ->assertDontSee('href="'.url('/tools/resize-image').'" class="inline-flex', false)
+            ->assertSee('href="'.url('/tools/jpg-to-webp').'" class="inline-flex', false);
+    }
+
     public function test_privacy_claim_is_shown_inside_the_upload_box(): void
     {
         $this->get('/')->assertOk()->assertSee('Private: in modern browsers your images never leave your device.');

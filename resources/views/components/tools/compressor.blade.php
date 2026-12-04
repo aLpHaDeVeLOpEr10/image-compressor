@@ -1,4 +1,4 @@
-@props(['options' => [], 'id' => 'compressor', 'text' => []])
+@props(['options' => [], 'id' => 'compressor', 'text' => [], 'current' => null])
 
 @php
     $config = config('compressor');
@@ -25,6 +25,16 @@
         'formats' => collect($config['formats'])->map(fn (array $format) => $format['label'])->all(),
         'messages' => collect($text)->filter(fn (string $value, string $key) => str_starts_with($key, 'widget_msg_'))->mapWithKeys(fn (string $value, string $key) => [substr($key, 11) => $value])->all(),
     ];
+    // One-tap targets in the upload box, only where the page does not already preset a size or a crop.
+    $quickTargets = ! $settings['targetKb'] && ! $settings['frame'] ? [20, 50, 100, 200, 500] : [];
+    // "What next?" links on the result screen: related jobs, never the page the visitor is already on.
+    $allTools = app(\App\Tools\ToolRegistry::class)->all();
+    $nextTools = collect(['resize-image', 'jpg-to-webp', 'compress-image-to-100kb', 'png-to-jpg', 'compress-jpeg'])
+        ->reject(fn (string $key) => $key === $current)
+        ->map(fn (string $key) => $allTools->get($key))
+        ->filter()
+        ->take(3)
+        ->values();
 @endphp
 
 @push('scripts')
@@ -42,7 +52,7 @@
         </div>
 
         <div data-stage="upload">
-            <x-tools.compressor.upload-area :text="$text" :accept="$inputAccept" :formats="$inputUploadLabel" :max-batch="$settings['maxBatch']" />
+            <x-tools.compressor.upload-area :text="$text" :accept="$inputAccept" :formats="$inputUploadLabel" :max-batch="$settings['maxBatch']" :quick-targets="$quickTargets" />
         </div>
 
         <div data-stage="configure" hidden>
@@ -58,12 +68,12 @@
         </div>
 
         <div data-stage="result" hidden>
-            <x-tools.compressor.result :text="$text" />
+            <x-tools.compressor.result :text="$text" :next-tools="$nextTools" />
         </div>
 
         @if ($settings['maxBatch'] > 1)
             <div data-stage="batch-result" hidden>
-                <x-tools.compressor.batch-result :text="$text" />
+                <x-tools.compressor.batch-result :text="$text" :next-tools="$nextTools" />
             </div>
         @endif
 

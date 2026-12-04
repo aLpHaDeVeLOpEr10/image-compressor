@@ -1,4 +1,4 @@
-@props(['text' => [], 'accept' => '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', 'formats' => '', 'maxBatch' => 1])
+@props(['text' => [], 'accept' => '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', 'formats' => '', 'maxBatch' => 1, 'quickTargets' => []])
 
 <div class="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-line-strong bg-canvas px-4 py-10 text-center transition-colors data-[dragging]:border-brand-500 data-[dragging]:bg-brand-50 sm:py-14" data-dropzone>
     <span class="flex size-14 items-center justify-center rounded-full bg-surface text-brand-600 shadow-card ring-1 ring-line">
@@ -13,6 +13,15 @@
         {{ $text['widget_choose_button'] ?? '' }}
         <input type="file" class="sr-only" accept="{{ $accept }}" data-file-input aria-describedby="upload-help" @if ($maxBatch > 1) multiple @endif>
     </label>
+
+    @if ($quickTargets && ($text['widget_quick_target_label'] ?? '') !== '')
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="{{ $text['widget_quick_target_label'] }}">
+            <span class="text-sm text-muted">{{ $text['widget_quick_target_label'] }}</span>
+            @foreach ($quickTargets as $kb)
+                <button type="button" class="rounded-full border border-line-strong bg-surface px-3 py-1 text-sm font-medium text-body transition-colors hover:border-brand-400 hover:text-brand-700" data-quick-target="{{ $kb }}">{{ $kb }} KB</button>
+            @endforeach
+        </div>
+    @endif
 
     @if (($text['widget_drop_privacy'] ?? '') !== '')
         <p class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-success-50 px-3 py-1 text-xs font-medium text-success-700 ring-1 ring-success-600/20">
